@@ -25,11 +25,28 @@ nonisolated final class lottoApp2UITests: XCTestCase {
             app.staticTexts["MBNet Server"].waitForExistence(timeout: 5),
             "MBNet must be listed whether or not it has ever synced"
         )
-        for label in ["records", "First Record:", "Latest Record:"] {
+
+        // Compact width (spec 007) keeps the fields behind the disclosure button; the full card at regular
+        // width has no such button and shows them straight away.
+        let showDetails = app.buttons["Show details"]
+        let isCompact = showDetails.exists
+        if isCompact {
+            showDetails.tap()
+            XCTAssertTrue(app.buttons["Hide details"].waitForExistence(timeout: 5),
+                          "the compact card did not expand")
+        }
+        for label in [isCompact ? "Records" : "records", "First Record:", "Latest Record:"] {
             XCTAssertTrue(app.staticTexts[label].exists, "card is missing the '\(label)' field")
         }
-        XCTAssertTrue(app.buttons.containing(.staticText, identifier: "Refresh").firstMatch.exists,
-                      "FR-018: every card provides a Refresh button")
+
+        // FR-018: every card has a sync button — "Fetch" until the first sync, "Refresh" after it (spec 008).
+        // The simulator may or may not hold synced data, so the card's own status says which to expect.
+        let syncLabel = app.staticTexts["Not synced"].firstMatch.exists ? "Fetch" : "Refresh"
+        // The compact button is icon-only and named for accessibility; the full card's has a text label.
+        let syncButton = isCompact
+            ? app.buttons[syncLabel]
+            : app.buttons.containing(.staticText, identifier: syncLabel).firstMatch
+        XCTAssertTrue(syncButton.exists, "card is missing its '\(syncLabel)' button")
     }
 
     // `testLaunchPerformance` (Xcode boilerplate) was removed: it relaunched the app five times for ~6
