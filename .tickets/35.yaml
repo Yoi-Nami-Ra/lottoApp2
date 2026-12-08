@@ -3,8 +3,13 @@ title: "auto sync into applications after each green build"
 type: feature
 description: |
   Pulled from Obsidian (Tickets/lottoApp2/Inbox/auto sync into applications after each green build) on 2026-10-15.
+
+  Closed 2026-12-08: covered by a local `.git/hooks/reference-transaction` hook
+  (copied from TicketsManager). Every move of `main` triggers a background Release
+  build for macOS, installed into `~/Applications/Yois/lottoApp2.app` when it
+  succeeds. Tests are not run before installing.
 platform: macos
-status: idea
+status: done
 phase: Backlog
 priority: medium
 parent: null
