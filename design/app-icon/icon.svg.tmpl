@@ -1,30 +1,80 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <!-- v2 artwork (LTA-43), traced from icon-v2-reference.png: lottery balls 7, 21, 49 feeding a chain of
+       glass blocks that ends in a glowing amber badge. The at-sign placeholders are filled by generate.sh.
+       Digits are SF Pro Rounded Bold outlines (size 74, centred on 0,0), so rendering needs no fonts. -->
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="@BG0@"/>
-      <stop offset="1" stop-color="@BG1@"/>
+      <stop offset="0.5" stop-color="@BG1@"/>
+      <stop offset="1" stop-color="@BG2@"/>
     </linearGradient>
-    <radialGradient id="gold" cx="0.35" cy="0.3" r="0.8"><stop offset="0" stop-color="@GOLD0@"/><stop offset="1" stop-color="@GOLD1@"/></radialGradient>
-    <radialGradient id="coral" cx="0.35" cy="0.3" r="0.8"><stop offset="0" stop-color="@CORAL0@"/><stop offset="1" stop-color="@CORAL1@"/></radialGradient>
-    <radialGradient id="teal" cx="0.35" cy="0.3" r="0.8"><stop offset="0" stop-color="@TEAL0@"/><stop offset="1" stop-color="@TEAL1@"/></radialGradient>
+    <radialGradient id="ball" cx="0.38" cy="0.3" r="0.78">
+      <stop offset="0" stop-color="@BALL0@"/>
+      <stop offset="0.6" stop-color="@BALL1@"/>
+      <stop offset="1" stop-color="@BALL2@"/>
+    </radialGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="@GLASS@" stop-opacity="@GLASSOP0@"/>
+      <stop offset="1" stop-color="@GLASS@" stop-opacity="@GLASSOP1@"/>
+    </linearGradient>
+    <linearGradient id="ghost" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="@GLASS@" stop-opacity="0"/>
+      <stop offset="1" stop-color="@GLASS@" stop-opacity="@GHOSTOP@"/>
+    </linearGradient>
+    <radialGradient id="badge" cx="0.5" cy="0.5" r="0.62">
+      <stop offset="0" stop-color="@BADGE0@"/>
+      <stop offset="1" stop-color="@BADGE1@"/>
+    </radialGradient>
+    <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="14"/></filter>
+    <filter id="glow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="30"/></filter>
+    <g id="ballBody">
+      <circle r="105" fill="url(#ball)"/>
+      <circle r="64" fill="none" stroke="@RING@" stroke-width="7"/>
+    </g>
   </defs>
   <rect width="1024" height="1024" fill="url(#bg)"/>
-  <!-- chain of connected nodes (the block pipeline) -->
-  <g stroke="@CHAIN@" stroke-width="12" stroke-linecap="round" fill="none" opacity="@CHAINOP@">
-    <polyline points="90,760 270,860 470,790 680,880 850,800 950,860"/>
+
+  <!-- ghost blocks trailing behind the top and bottom blocks -->
+  <rect x="356" y="322" width="118" height="118" rx="26" fill="url(#ghost)"/>
+  <rect x="356" y="584" width="118" height="118" rx="26" fill="url(#ghost)"/>
+
+  <!-- connectors -->
+  <g fill="@GLASS@" fill-opacity="@LINKOP@">
+    <rect x="470" y="370" width="24" height="22"/>
+    <rect x="470" y="632" width="24" height="22"/>
+    <rect x="538" y="436" width="22" height="20"/>
+    <rect x="538" y="566" width="22" height="22"/>
+    <rect x="604" y="500" width="36" height="22"/>
+    <rect x="750" y="500" width="38" height="22"/>
   </g>
-  <g fill="@CHAIN@" opacity="@CHAINOP@">
-    <circle cx="90" cy="760" r="26"/><circle cx="270" cy="860" r="26"/><circle cx="470" cy="790" r="26"/>
-    <circle cx="680" cy="880" r="26"/><circle cx="850" cy="800" r="26"/><circle cx="950" cy="860" r="26"/>
+
+  <!-- glass blocks -->
+  <g fill="url(#glass)" stroke="@EDGE@" stroke-opacity="@EDGEOP@" stroke-width="5">
+    <rect x="490" y="322" width="118" height="118" rx="26"/>
+    <rect x="490" y="584" width="118" height="118" rx="26"/>
+    <rect x="636" y="452" width="118" height="118" rx="26"/>
   </g>
-  <!-- balls -->
-  <circle cx="370" cy="400" r="215" fill="url(#gold)"/>
-  <circle cx="650" cy="400" r="215" fill="url(#coral)"/>
-  <circle cx="510" cy="580" r="215" fill="url(#teal)"/>
-  <!-- highlights -->
-  <g fill="#fff" opacity="@HLOP@">
-    <ellipse cx="300" cy="320" rx="62" ry="38" transform="rotate(-35 300 320)"/>
-    <ellipse cx="580" cy="320" rx="62" ry="38" transform="rotate(-35 580 320)"/>
-    <ellipse cx="440" cy="500" rx="62" ry="38" transform="rotate(-35 440 500)"/>
+  <!-- the highlighted block -->
+  <rect x="490" y="452" width="118" height="118" rx="26" fill="@AMBER0@" fill-opacity="@AMBEROP@"
+        stroke="@AMBER1@" stroke-width="5"/>
+
+  <!-- glowing badge at the end of the chain -->
+  <rect x="764" y="432" width="158" height="158" rx="50" fill="@GLOW@" opacity="@GLOWOP@" filter="url(#glow)"/>
+  <rect x="784" y="452" width="118" height="118" rx="26" fill="url(#badge)" stroke="@BADGE0@" stroke-opacity="0.85"
+        stroke-width="5"/>
+
+  <!-- ball shadows -->
+  <g fill="#000" opacity="@SHADOWOP@" filter="url(#soft)">
+    <circle cx="240" cy="376" r="100"/>
+    <circle cx="370" cy="526" r="100"/>
+    <circle cx="235" cy="681" r="100"/>
   </g>
+
+  <!-- balls, back to front -->
+  <use href="#ballBody" x="230" y="360"/>
+  <path transform="translate(230 360)" fill="@NUM@" d="M-7.3 26.4Q-9.6 26.4 -10.9 25.2Q-12.3 23.9 -12.3 22.0Q-12.3 21.0 -12.0 20.2Q-11.8 19.4 -11.3 18.6L8.0 -17.6L8.0 -17.8L-14.5 -17.8Q-16.5 -17.8 -17.7 -19.0Q-19.0 -20.2 -19.0 -22.1Q-19.0 -24.1 -17.7 -25.3Q-16.5 -26.5 -14.5 -26.5L12.5 -26.5Q15.3 -26.5 17.2 -24.9Q19.0 -23.3 19.0 -20.5Q19.0 -19.0 18.5 -17.6Q18.0 -16.1 16.9 -14.1L-2.4 23.3Q-3.3 25.0 -4.4 25.7Q-5.5 26.4 -7.3 26.4Z"/>
+  <use href="#ballBody" x="360" y="510"/>
+  <path transform="translate(360 510)" fill="@NUM@" d="M-29.1 26.3Q-31.7 26.3 -33.0 24.9Q-34.3 23.6 -34.3 21.6Q-34.3 20.0 -33.6 18.8Q-32.9 17.7 -31.3 16.1L-15.8 1.3Q-12.5 -1.8 -10.8 -3.9Q-9.0 -6.0 -8.3 -7.6Q-7.7 -9.3 -7.7 -11.2Q-7.7 -13.3 -8.7 -15.0Q-9.7 -16.7 -11.5 -17.6Q-13.3 -18.6 -15.6 -18.6Q-17.7 -18.6 -19.4 -17.9Q-21.1 -17.2 -22.4 -15.8Q-23.6 -14.4 -24.6 -12.2Q-25.5 -10.6 -26.6 -9.9Q-27.7 -9.1 -29.4 -9.1Q-31.6 -9.1 -32.9 -10.3Q-34.1 -11.5 -34.1 -13.5Q-34.1 -14.7 -33.7 -15.9Q-32.8 -18.8 -30.4 -21.3Q-28.0 -23.9 -24.2 -25.5Q-20.5 -27.0 -15.5 -27.0Q-10.0 -27.0 -5.8 -25.1Q-1.7 -23.2 0.6 -19.8Q3.0 -16.4 3.0 -11.9Q3.0 -8.7 1.8 -6.0Q0.7 -3.4 -1.9 -0.5Q-4.4 2.5 -8.7 6.5L-19.9 17.4L-19.9 17.6L-0.3 17.6Q1.8 17.6 3.0 18.8Q4.2 19.9 4.2 21.9Q4.2 23.8 3.0 25.0Q1.8 26.3 -0.3 26.3ZM28.9 27.0Q26.5 27.0 25.0 25.5Q23.5 24.0 23.5 21.6L23.5 -15.8L23.3 -15.8L15.6 -10.4Q14.2 -9.5 12.8 -9.5Q11.1 -9.5 10.0 -10.6Q8.9 -11.7 8.9 -13.4Q8.9 -14.6 9.5 -15.6Q10.0 -16.6 11.3 -17.5L21.6 -24.6Q23.5 -25.9 25.0 -26.3Q26.4 -26.7 28.1 -26.7Q31.0 -26.7 32.7 -25.0Q34.3 -23.4 34.3 -20.6L34.3 21.6Q34.3 24.0 32.8 25.5Q31.3 27.0 28.9 27.0Z"/>
+  <use href="#ballBody" x="225" y="665"/>
+  <path transform="translate(225 665)" fill="@NUM@" d="M-13.9 26.9Q-16.2 26.9 -17.6 25.5Q-19.1 24.1 -19.1 21.6L-19.1 16.5L-38.5 16.5Q-41.5 16.5 -43.3 14.8Q-45.1 13.1 -45.1 10.4Q-45.1 8.7 -44.6 7.1Q-44.0 5.4 -42.8 3.3Q-41.0 0.1 -38.7 -3.6Q-36.5 -7.3 -33.8 -11.3Q-31.2 -15.3 -28.4 -19.5Q-25.6 -23.6 -23.3 -25.2Q-21.0 -26.8 -17.7 -26.8Q-13.5 -26.8 -11.1 -24.7Q-8.7 -22.6 -8.7 -19.0L-8.7 7.8L-5.7 7.8Q-3.6 7.8 -2.4 9.0Q-1.2 10.2 -1.2 12.2Q-1.2 14.1 -2.4 15.3Q-3.6 16.5 -5.7 16.5L-8.7 16.5L-8.7 21.6Q-8.7 24.1 -10.2 25.5Q-11.7 26.9 -13.9 26.9ZM-18.9 8.1L-18.9 -18.1L-19.1 -18.1Q-22.8 -12.8 -25.7 -8.4Q-28.7 -4.0 -31.0 -0.0Q-33.4 3.9 -35.6 7.8L-35.6 8.1ZM22.9 27.2Q18.6 27.2 15.2 26.1Q11.7 24.9 9.3 22.9Q6.9 20.9 5.8 18.6Q5.5 17.9 5.3 17.2Q5.1 16.5 5.1 15.8Q5.1 13.9 6.3 12.7Q7.5 11.5 9.6 11.5Q11.3 11.5 12.4 12.2Q13.5 12.9 14.7 14.3Q16.5 16.5 18.5 17.6Q20.4 18.6 23.3 18.6Q27.2 18.6 29.7 16.3Q32.2 14.0 33.4 9.9Q34.6 5.8 34.6 0.4Q34.6 0.3 34.6 0.1Q34.6 -0.0 34.6 -0.2L34.4 -0.2Q33.5 2.3 31.5 4.2Q29.6 6.2 26.8 7.2Q24.0 8.3 20.5 8.3Q15.7 8.3 11.8 6.1Q7.9 4.0 5.5 0.2Q3.2 -3.7 3.2 -8.7Q3.2 -14.1 5.8 -18.3Q8.4 -22.5 13.0 -24.9Q17.5 -27.2 23.3 -27.2Q29.5 -27.2 34.3 -24.3Q39.1 -21.5 42.0 -15.7Q43.5 -12.7 44.3 -8.9Q45.1 -5.0 45.1 -0.4Q45.1 8.2 42.4 14.4Q39.8 20.6 34.8 23.9Q29.9 27.2 22.9 27.2ZM23.3 0.2Q26.1 0.2 28.3 -1.0Q30.5 -2.2 31.8 -4.3Q33.0 -6.3 33.0 -9.0Q33.0 -11.7 31.8 -13.9Q30.5 -16.0 28.3 -17.3Q26.1 -18.5 23.5 -18.5Q20.8 -18.5 18.6 -17.3Q16.4 -16.0 15.1 -13.9Q13.8 -11.8 13.8 -9.2Q13.8 -6.4 15.1 -4.3Q16.3 -2.2 18.5 -1.0Q20.6 0.2 23.3 0.2Z"/>
 </svg>
