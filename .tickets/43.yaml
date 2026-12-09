@@ -24,7 +24,7 @@ description: |
   Done when the three variants render correctly on the simulator home
   screen in light, dark and tinted mode, and stay legible at 29 pt.
 platform: ios
-status: ready
+status: qa
 phase: Backlog
 priority: low
 parent: null
