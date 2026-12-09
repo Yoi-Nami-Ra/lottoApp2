@@ -1,7 +1,8 @@
 #!/bin/sh
-# Renders the iOS AppIcon variants from icon.svg.tmpl (needs rsvg-convert + ImageMagick).
+# Renders the iOS AppIcon variants and the macOS sizes from icon.svg.tmpl (needs rsvg-convert + ImageMagick).
 # Usage: design/app-icon/generate.sh   (run from the repo root)
-# The macOS sizes (mac-*.png) are not rendered here: they get their own artwork (LTA-44).
+# macOS (LTA-44): the default artwork is clipped to Apple's 824 px rounded square on a transparent
+# 1024 canvas with a soft shadow (AppIcon-mac-1024.png, the master), then downsampled to the mac-*.png sizes.
 set -e
 D=design/app-icon
 OUT=lottoApp2/Assets.xcassets/AppIcon.appiconset
@@ -34,3 +35,18 @@ render AppIcon-Tinted 1 BG0="#000000" BG1="#030303" BG2="#0A0A0A" \
   GLASS="#BEBEBE" GLASSOP0=0.42 GLASSOP1=0.3 GHOSTOP=0.28 LINKOP=0.35 EDGE="#CFCFCF" EDGEOP=0.5 \
   AMBER0="#9C9C9C" AMBEROP=0.55 AMBER1="#C4C4C4" \
   BADGE0="#FFFFFF" BADGE1="#D2D2D2" GLOW="#FFFFFF" GLOWOP=0.6 SHADOWOP=0.6
+render_mac() { # clips the default render ($TMP/AppIcon.png) into the macOS icon shape, then writes the mac-*.png sizes
+  M=$D/AppIcon-mac-1024.png
+  magick "$TMP/AppIcon.png" -alpha set -resize 824x824 \
+    \( -size 824x824 xc:none -fill white -draw "roundrectangle 0,0 823,823 185,185" \) \
+    -compose DstIn -composite "$TMP/mac-body.png"
+  magick -size 1024x1024 xc:none -fill "rgba(0,0,0,0.4)" -draw "roundrectangle 100,112 923,935 185,185" \
+    -channel RGBA -blur 0x14 +channel \
+    "$TMP/mac-body.png" -geometry +100+100 -compose Over -composite \
+    -define png:exclude-chunks=date,time PNG32:$M
+  for s in 16 32 128 256 512; do
+    magick $M -filter Lanczos -resize ${s}x${s} -define png:exclude-chunks=date,time PNG32:$OUT/mac-$s.png
+    magick $M -filter Lanczos -resize $((s * 2))x$((s * 2)) -define png:exclude-chunks=date,time PNG32:$OUT/mac-$s@2x.png
+  done
+}
+render_mac

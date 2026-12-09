@@ -23,7 +23,7 @@ description: |
   Done when the icon shows correctly in the Dock and Finder at 16, 32, 128
   and 512 pt, with no checkerboard or white fringe, in light and dark.
 platform: macos
-status: ready
+status: qa
 phase: Backlog
 priority: low
 parent: null
