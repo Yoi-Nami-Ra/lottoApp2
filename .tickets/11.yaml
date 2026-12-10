@@ -2,12 +2,54 @@ id: 11
 title: "Show fetched draws as a list"
 type: feature
 description: |
-  Spec 001 stores every fetched draw but explicitly left displaying them
-  (a list or detail view) out of scope. Add a view of a source's stored
-  draws — index, date and numbers — and decide the ordering and where it
-  is reached from.
+  Spec 001 stores every fetched draw but left displaying them out of scope.
+  Add a read-only list of a source's stored draws, reached from its card.
+
+  Already in place
+  - SourcesBLogic.gameFor(sourceID) returns the source's draws as a Game
+    (index ascending) plus the data state, as Result<SourceSnapshot,
+    SourceReadFailure>. It is injected via \.blSources and mockable, so no
+    Domain or Data work is needed.
+  - ResultPageView (LTA-9) already renders a draw as a heading
+    (index and date) plus its elements, but in a fileprivate, non-lazy
+    ForEach.
+  - StartPageView already pushes BlocksPageView with navigationDestination;
+    the draws list follows the same pattern.
+
+  Scope
+  1. A DrawsList reducer (@Reducer, @ObservableState) and DrawsListView
+     under Presentation/DrawsList. It loads gameFor for its source and shows
+     the draws newest first (index descending; the reducer reverses the
+     ascending Game).
+  2. Each row shows index, date and elements, read-only, with no detail
+     screen.
+  3. Extract the draw row from ResultPageView into a shared DrawRow view
+     (with its tokens) used by both ResultPageView and DrawsListView.
+  4. Entry point: tapping the source card, on both SourceEntryView and
+     CompactSourceEntryView, pushes DrawsList through navigationDestination
+     from StartPage, like BlocksPage.
+  5. States: populated, empty (never synced: "No draws yet. Fetch this source
+     first.") and read failure (message with a retry). The list is lazy
+     (List or LazyVStack).
+  6. Design tokens for all values and #Previews for light and dark in
+     populated, empty and failed states. No design ticket: it is a plain
+     List built from existing tokens.
+
+  Out of scope
+  - A per-draw detail screen, a user-toggleable sort, a count/latest header
+    (the card already shows it).
+  - Changing how draws are stored or fetched (spec 001, LTA-1).
+
+  Done when
+  - DrawsList TestStore tests cover load success (newest first), empty and
+    read failure with retry, asserting every mutation and received action.
+  - The list stays smooth with 5,000 draws (a size picked in refinement) and
+    is lazy.
+  - ResultPageView renders draws identically after the DrawRow extraction.
+  - Previews exist as in Scope 6, and the card tap pushes the list on compact
+    and regular layouts.
 platform: ios
-status: refine
+status: ready
 phase: Backlog
 priority: medium
 parent: null
