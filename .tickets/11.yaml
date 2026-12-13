@@ -11,8 +11,8 @@ description: |
     SourceReadFailure>. It is injected via \.blSources and mockable, so no
     Domain or Data work is needed.
   - ResultPageView (LTA-9) already renders a draw as a heading
-    (index and date) plus its elements, but in a fileprivate, non-lazy
-    ForEach.
+    (index and date) plus its elements, but inline and with fileprivate
+    tokens.
   - StartPageView already pushes BlocksPageView with navigationDestination;
     the draws list follows the same pattern.
 
@@ -25,15 +25,19 @@ description: |
      screen.
   3. Extract the draw row from ResultPageView into a shared DrawRow view
      (with its tokens) used by both ResultPageView and DrawsListView.
-  4. Entry point: tapping the source card, on both SourceEntryView and
-     CompactSourceEntryView, pushes DrawsList through navigationDestination
-     from StartPage, like BlocksPage.
-  5. States: populated, empty (never synced: "No draws yet. Fetch this source
+  4. Entry point: a separate "Show draws" button, a full-width row at the
+     bottom of the full card (SourceEntryView) and of the compact card's
+     expanded details (CompactSourceEntryView), pushes DrawsList through
+     navigationDestination from StartPage, like BlocksPage. Tapping the card
+     itself keeps choosing the source (spec 002 FR-011, spec 007), and the
+     button never changes the choice. Decided 2026-12-13.
+  5. States: loading, populated, empty (never synced: "No draws yet. Fetch this source
      first.") and read failure (message with a retry). The list is lazy
      (List or LazyVStack).
   6. Design tokens for all values and #Previews for light and dark in
      populated, empty and failed states. No design ticket: it is a plain
-     List built from existing tokens.
+     List built from existing tokens. The approved card design
+     (design/final/source-cards.html) gains the button.
 
   Out of scope
   - A per-draw detail screen, a user-toggleable sort, a count/latest header
@@ -46,13 +50,14 @@ description: |
   - The list stays smooth with 5,000 draws (a size picked in refinement) and
     is lazy.
   - ResultPageView renders draws identically after the DrawRow extraction.
-  - Previews exist as in Scope 6, and the card tap pushes the list on compact
-    and regular layouts.
+  - Previews exist as in Scope 6, and "Show draws" pushes the list on compact
+    and regular layouts without changing the chosen source.
 platform: ios
-status: ready
-phase: Backlog
+status: in-progress
+phase: Polish
 priority: medium
 parent: null
 blocked_by: []
-designs: []
+designs:
+  - design/final/source-cards.html
 quest: side
