@@ -545,7 +545,7 @@ extension AlertState where Action == ChainEditor.Action.Alert {
 // MARK: - Resources
 extension LocalizedStringResource {
     fileprivate static let readFailedTitle: Self = "Couldn't run the chain"
-    fileprivate static func readFailedMessage(_ failure: SourceReadFailure, sourceName name: String) -> Self {
+    static func readFailedMessage(_ failure: SourceReadFailure, sourceName name: String) -> Self {
         switch failure {
         case .sourceUnavailable: "\(name) is no longer available."
         case .unreadableStoredDraws: "\(name)'s stored draws couldn't be read. Refresh the source and try again."

@@ -99,17 +99,7 @@ struct ResultPageView: View {
                 }
             }
         case .draws(let game):
-            ForEach(game.entries, id: \.index) { entry in
-                VStack(alignment: .leading, spacing: .drawVSpacing) {
-                    Text(.drawHeading(entry))
-                        .font(.detail)
-                        .foregroundStyle(Color.secondaryText)
-                    Text(.elements(entry.combination.elements))
-                        .font(.rowItem)
-                        .monospacedDigit()
-                        .foregroundStyle(Color.primaryText)
-                }
-            }
+            ForEach(game.entries, id: \.index) { DrawRow(entry: $0) }
         case .number(let total):
             Text(.total(total))
                 .font(.total)
@@ -139,7 +129,6 @@ extension Font {
 
 extension CGFloat {
     fileprivate static let headerVSpacing: Self = 4
-    fileprivate static let drawVSpacing: Self = 2
     fileprivate static let rowSpacing: Self = 12
     fileprivate static let rankWidth: Self = 28
 }
@@ -184,12 +173,8 @@ extension LocalizedStringKey {
 
     fileprivate static func more(_ remaining: Int) -> Self { "and \(remaining.formatted()) more" }
 
-    fileprivate static func elements(_ elements: [Element]) -> Self {
+    static func elements(_ elements: [Element]) -> Self {
         "\(elements.map { $0.formatted() }.joined(separator: " · "))"
-    }
-
-    fileprivate static func drawHeading(_ entry: GameEntry) -> Self {
-        "#\(entry.index.formatted()) · \(entry.date.formatted(date: .abbreviated, time: .omitted))"
     }
 
     fileprivate static func total(_ total: Int) -> Self { "Total: \(total.formatted())" }
@@ -263,6 +248,11 @@ extension LocalizedStringKey {
 #Preview("Result - number - dark") {
     NavigationStack { ResultPageView(store: .preview(.number(42_072))) }
         .preferredColorScheme(.dark)
+}
+
+#Preview("Result - draws - light") {
+    NavigationStack { ResultPageView(store: .preview(.draws(.previewMock))) }
+        .preferredColorScheme(.light)
 }
 
 #Preview("Result - draws - dark") {
