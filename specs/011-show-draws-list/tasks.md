@@ -100,14 +100,14 @@ Story 1 (the list) cannot be opened without Story 2's card action, and both are 
 
 **Ends with**: app builds; every preview compiles; whole `lottoApp2Tests` target green (no new tests: the view is thin, the reducer is covered).
 
-- [ ] T012 [P] [US1] In `lottoApp2/Presentation/Previews/PreviewFixtures.swift` add draws fixtures for previews: the entries of the existing `Game.previewMock` highest index first, and a one-entry list. Keep them out of Domain.
-- [ ] T013 [US1] Create `lottoApp2/Presentation/DrawsList/DrawsListView.swift`: `struct DrawsListView: View { let store: StoreOf<DrawsList> }`.
+- [x] T012 [P] [US1] In `lottoApp2/Presentation/Previews/PreviewFixtures.swift` add draws fixtures for previews: the entries of the existing `Game.previewMock` highest index first, and a one-entry list. Keep them out of Domain.
+- [x] T013 [US1] Create `lottoApp2/Presentation/DrawsList/DrawsListView.swift`: `struct DrawsListView: View { let store: StoreOf<DrawsList> }`.
   - Title "Draws" (inline: `.navigationTitle`, and `.navigationBarTitleDisplayMode(.inline)` inside `#if os(iOS)`, as `BlocksPageView` does). Header "Source" caption above `store.sourceName`, copied from the blocks page's header (FR-007) with its own tokens.
   - Body is **one exhaustive `switch store.status`**: `.loading` → `ProgressView` labelled "Loading draws" (FR-015); `.populated(entries)` → `List { ForEach(entries, id: \.index) { DrawRow(entry: $0).accessibilityElement(children: .combine) } }` (lazy, no row action, no selection, FR-011; the combine is applied here, not in `DrawRow`); `.empty` → "No draws yet. Fetch this source first." (FR-016); `.failed(reason)` → `Text(.readFailedMessage(reason, sourceName: store.sourceName))` (R4, FR-017) plus a "Retry" `Button` sending `.retryTapped`, for both reasons.
   - `.task { await store.send(.task).finish() }` (the view sends `.task` on appear; the reducer owns the effect).
   - All copy, fonts, colours and spacing as `fileprivate static` tokens; accessibility: the retry button's label is its visible text; the empty and failed texts are plain `Text` so they are read as shown.
-- [ ] T014 [US1] Previews in `DrawsListView.swift`, each in light **and** dark (`.preferredColorScheme`), using `Store(initialState:) { DrawsList() }` with the state set directly (or a `withDependencies`-overridden `gameFor`): loading, populated (short list), populated (one draw), empty, failed `.sourceUnavailable`, failed `.unreadableStoredDraws`, populated at the largest accessibility text size (`.dynamicTypeSize(.accessibility5)`), and failed at that size. Each in a `NavigationStack` so the title and header show.
-- [ ] T015 Build the app and run the whole `lottoApp2Tests` target: green. Check the copy in the code against contracts §2, word for word.
+- [x] T014 [US1] Previews in `DrawsListView.swift`, each in light **and** dark (`.preferredColorScheme`), using `Store(initialState:) { DrawsList() }` with the state set directly (or a `withDependencies`-overridden `gameFor`): loading, populated (short list), populated (one draw), empty, failed `.sourceUnavailable`, failed `.unreadableStoredDraws`, populated at the largest accessibility text size (`.dynamicTypeSize(.accessibility5)`), and failed at that size. Each in a `NavigationStack` so the title and header show.
+- [x] T015 Build the app and run the whole `lottoApp2Tests` target: green. Check the copy in the code against contracts §2, word for word.
 
 **Checkpoint**: the screen exists, complete and previewable; `StartPage` does not know about it yet.
 

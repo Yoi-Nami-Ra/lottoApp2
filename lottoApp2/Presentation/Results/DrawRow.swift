@@ -45,6 +45,10 @@ extension LocalizedStringKey {
 }
 
 // MARK: - Previews
+private extension CGFloat {
+    static let previewSpacing: Self = 16
+}
+
 private extension GameEntry {
     static let previewNormal: GameEntry = Game.previewMock.entries[0]
     static let previewLargeIndex = GameEntry(
@@ -55,7 +59,7 @@ private extension GameEntry {
 }
 
 #Preview("DrawRow - light") {
-    VStack(alignment: .leading, spacing: 16) {
+    VStack(alignment: .leading, spacing: .previewSpacing) {
         DrawRow(entry: .previewNormal)
         DrawRow(entry: .previewLargeIndex)
     }
@@ -64,7 +68,7 @@ private extension GameEntry {
 }
 
 #Preview("DrawRow - dark") {
-    VStack(alignment: .leading, spacing: 16) {
+    VStack(alignment: .leading, spacing: .previewSpacing) {
         DrawRow(entry: .previewNormal)
         DrawRow(entry: .previewLargeIndex)
     }

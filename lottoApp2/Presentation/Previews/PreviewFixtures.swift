@@ -49,6 +49,12 @@ nonisolated extension Game {
     }()
 }
 
+nonisolated extension Array where Element == GameEntry {
+    /// The draws of `Game.previewMock`, highest index first — the order the draws list shows.
+    static let previewDraws: [GameEntry] = Game.previewMock.entries.reversed()
+    static let previewOneDraw: [GameEntry] = Array(Game.previewMock.entries.prefix(1))
+}
+
 nonisolated extension SourceDataState {
     static let previewMock = SourceDataState(
         recordsCount: 12, latestRecord: Date(timeIntervalSince1970: 1_581_163_200), contentDigest: "preview"
