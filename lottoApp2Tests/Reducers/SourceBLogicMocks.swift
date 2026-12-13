@@ -31,6 +31,33 @@ nonisolated extension SourcesBLogic {
             dataStateFor: { _ in nil }
         )
     }
+
+    /// `gameFor` returns the given result for every source; the other closures are as in `.mock` (spec 011).
+    static func reading(_ result: Result<SourceSnapshot, SourceReadFailure>) -> SourcesBLogic {
+        SourcesBLogic(
+            knownSources: { [.mbnetMock, .lottoMock] },
+            fetchFrom: { _ in .success(.refreshedMbnetMock) },
+            gameFor: { _ in result },
+            dataStateFor: { _ in .mbnetMock }
+        )
+    }
+}
+
+nonisolated extension SourceSnapshot {
+    /// No draws and metadata that agrees (`recordsCount == 0`): a source that is genuinely empty.
+    static let emptyNoRecords = SourceSnapshot(
+        game: ReferenceDraws.game(ReferenceDraws.threeOfFiveGameType, []),
+        dataState: SourceDataState(recordsCount: 0, latestRecord: nil, contentDigest: "empty")
+    )
+
+    /// No readable draws although the metadata says some are stored (`recordsCount > 0`): unreadable storage.
+    static let emptyWithRecords = SourceSnapshot(
+        game: ReferenceDraws.game(ReferenceDraws.threeOfFiveGameType, []),
+        dataState: .mbnetMock
+    )
+
+    /// The three `ReferenceDraws.threeOfFive` draws, index-ascending as the repo returns them.
+    static let threeOfFive = SourceSnapshot(game: ReferenceDraws.threeOfFive, dataState: .mbnetMock)
 }
 
 nonisolated extension Source {

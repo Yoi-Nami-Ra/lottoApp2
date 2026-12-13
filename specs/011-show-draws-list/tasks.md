@@ -68,8 +68,8 @@ Story 1 (the list) cannot be opened without Story 2's card action, and both are 
 
 ### Tests (write first, run, and see them fail)
 
-- [ ] T007 [P] [US1] Extend `lottoApp2Tests/Reducers/SourceBLogicMocks.swift` so a test can choose what `gameFor` returns: add `static func reading(_ result: Result<SourceSnapshot, SourceReadFailure>) -> SourcesBLogic` (same shape as `failing(sync:read:)`, other closures as in `.mock`). Add snapshot fixtures: one with `game.entries` empty and `dataState.recordsCount == 0`, and one with `game.entries` empty and `dataState.recordsCount > 0` (build the empty `Game` from `ReferenceDraws`' game type with no entries; see `PipelineMocks.swift` `SourceDataState` mocks, which already provide `recordsCount: 3`). Existing mocks and tests must still compile and pass.
-- [ ] T008 [US1] Create `lottoApp2Tests/Reducers/DrawsListTests.swift` — suite `struct DrawsList_Tests`, `@MainActor @Test` functions, `TestStore(initialState: DrawsList.State(sourceID: "mbnet", sourceName: "MBNet Server")) { DrawsList() } withDependencies: { $0.blSources = … }`. These do not compile yet; run the target and see that. Cover:
+- [x] T007 [P] [US1] Extend `lottoApp2Tests/Reducers/SourceBLogicMocks.swift` so a test can choose what `gameFor` returns: add `static func reading(_ result: Result<SourceSnapshot, SourceReadFailure>) -> SourcesBLogic` (same shape as `failing(sync:read:)`, other closures as in `.mock`). Add snapshot fixtures: one with `game.entries` empty and `dataState.recordsCount == 0`, and one with `game.entries` empty and `dataState.recordsCount > 0` (build the empty `Game` from `ReferenceDraws`' game type with no entries; see `PipelineMocks.swift` `SourceDataState` mocks, which already provide `recordsCount: 3`). Existing mocks and tests must still compile and pass.
+- [x] T008 [US1] Create `lottoApp2Tests/Reducers/DrawsListTests.swift` — suite `struct DrawsList_Tests`, `@MainActor @Test` functions, `TestStore(initialState: DrawsList.State(sourceID: "mbnet", sourceName: "MBNet Server")) { DrawsList() } withDependencies: { $0.blSources = … }`. These do not compile yet; run the target and see that. Cover:
   - initial `status == .loading`;
   - `.task` → `.drawsLoaded(.success)` with entries gives `.populated` with the entries **highest index first** (assert order and count against `ReferenceDraws.threeOfFive`, FR-008, SC-002); `gameFor` is called with the state's `sourceID`;
   - `.drawsLoaded` success, no entries, `recordsCount == 0` gives `.empty` (FR-016);
@@ -78,17 +78,17 @@ Story 1 (the list) cannot be opened without Story 2's card action, and both are 
   - `retryTapped` from `.failed` sets `.loading` and reads again: first retry ends in `.populated`, a second case where the retry fails again ends in `.failed`, and a third retry after that works (FR-019, US3 scenarios 3–5);
   - `retryTapped` is **ignored** (no state change, no effect, no `gameFor` call) while `.loading`, and when `.populated`, and when `.empty`;
   - `.task` sent again while a read is in flight cancels the first read (only the second result lands).
-- [ ] T009 Run `-only-testing:lottoApp2Tests/DrawsList_Tests` and confirm the failure (target does not compile: `DrawsList` is undefined). Record this in the hand-off.
+- [x] T009 Run `-only-testing:lottoApp2Tests/DrawsList_Tests` and confirm the failure (target does not compile: `DrawsList` is undefined). Record this in the hand-off.
 
 ### Implementation
 
-- [ ] T010 [US1] Create `lottoApp2/Presentation/DrawsList/DrawsList.swift`: `@Reducer struct DrawsList` with `@ObservableState struct State: Equatable { let sourceID: String; let sourceName: String; var status: Status = .loading }`; `enum Status: Equatable { case loading; case populated([GameEntry]); case empty; case failed(SourceReadFailure) }` (highest index first in `.populated`); `enum Action { case task; case drawsLoaded(Result<SourceSnapshot, SourceReadFailure>); case retryTapped }`; `@Dependency(\.blSources)`; `private enum CancelID: nonisolated Hashable, Sendable { case read }` (the conformance must be nonisolated, as in `StartPage.swift`); one `body`.
+- [x] T010 [US1] Create `lottoApp2/Presentation/DrawsList/DrawsList.swift`: `@Reducer struct DrawsList` with `@ObservableState struct State: Equatable { let sourceID: String; let sourceName: String; var status: Status = .loading }`; `enum Status: Equatable { case loading; case populated([GameEntry]); case empty; case failed(SourceReadFailure) }` (highest index first in `.populated`); `enum Action { case task; case drawsLoaded(Result<SourceSnapshot, SourceReadFailure>); case retryTapped }`; `@Dependency(\.blSources)`; `nonisolated private enum CancelID: Hashable, Sendable { case read }` (the form `ChainEditor.swift` uses); one `body`.
   - One private helper, `read(_ state: inout State) -> Effect<Action>`: sets `status = .loading`, then returns `.run` calling `blSources.gameFor(sourceID)` and sending `.drawsLoaded`, `.cancellable(id: CancelID.read, cancelInFlight: true)`.
   - `.task`: `return read(&state)`.
   - `.drawsLoaded` is the **single mapping switch**, written whole: success with non-empty `game.entries` → `.populated(entries.reversed())` (reverse once, here, never in a view: R7); success with empty entries and `dataState.recordsCount == 0` → `.empty`; success with empty entries and `dataState.recordsCount > 0` → `.failed(.unreadableStoredDraws)`; failure(reason) → `.failed(reason)`.
   - `.retryTapped`: `guard case .failed = state.status else { return .none }`, otherwise `return read(&state)`, so `retryTapped` itself sets `.loading` (data-model.md).
   - Note `GameEntry` and `SourceSnapshot` must be `Equatable` for the state/action to compile; they already are in Domain — do not change Domain. If `Result<…>` in `Action` needs no `Equatable`, leave as is (TestStore compares state only).
-- [ ] T011 [US1] Run `DrawsList_Tests` until green, then the whole `lottoApp2Tests` target. Build the app.
+- [x] T011 [US1] Run `DrawsList_Tests` until green, then the whole `lottoApp2Tests` target. Build the app.
 
 **Checkpoint**: the state machine is finished and covered; FR-008, FR-012, FR-014–FR-016, FR-018, FR-019 are true at reducer level.
 
