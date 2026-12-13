@@ -98,11 +98,14 @@ lottoApp2/
   Presentation/   UI layer: <Feature>.swift (the @Reducer) + <Feature>View.swift (thin SwiftUI)
     StartPage/    StartPage reducer + StartPageView (switches by horizontal size class: compact cards in a List,
                   full cards in an adaptive LazyVGrid); Widgets/ holds the SourceEntry child reducer, both card
-                  views (SourceEntryView, CompactSourceEntryView) and the parts they share (SourceCardParts)
+                  views (SourceEntryView, CompactSourceEntryView) and the parts they share (SourceCardParts); both cards end in a
+                  "Show draws" button that sends `drawsRequested` to open the draws list
+    DrawsList/    DrawsList reducer + DrawsListView — a source's stored draws, newest first, in four states
+                  (loading, rows, empty, failed); the empty-versus-failed rule lives here
     BlocksPage/   the chain list (saved chains, new, rename, delete)
     ChainEditor/  ChainEditor (outline, run, results, save, leave warning, draft), AddBlock (catalogue sheet),
                   BlockParameters (parameter step / edit sheet), BlockTokens (shared block copy)
-    Results/      ResultPage — one block's full output (elements, ranking, grouped combinations, draws, number)
+    Results/      ResultPage — one block's full output (elements, ranking, grouped combinations, draws, number); DrawRow is the draw row it shares with the draws list
     Previews/     PreviewFixtures.swift — sample data for #Previews (kept out of Domain)
   Domain/         Inner layer — no Data imports
     Ents/         Entities (Source, SourceFailures, Draws, PipelineValues, Block, ProcessingBlockKind, Chain, RunResults)

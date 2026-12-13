@@ -106,6 +106,12 @@
     border: 1px solid color-mix(in srgb, var(--primaryBlue) 30%, transparent);
     background: color-mix(in srgb, var(--primaryBlue) 10%, transparent); white-space: nowrap;
   }
+  .showdraws {
+    display: block; margin-top: 8px; border-radius: 8px; padding: 10px 12px; text-align: center; font-size: 12px; font-weight: 500;
+    color: var(--primaryBlue); border: 1px solid color-mix(in srgb, var(--primaryBlue) 30%, transparent);
+    background: color-mix(in srgb, var(--primaryBlue) 10%, transparent);
+  }
+  .cdetails .showdraws { grid-column: 1 / -1; }
   .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
 
   .bar { flex: none; background: var(--backgroundPrimary); border-top: 1px solid var(--borderSecondary); padding: 12px 16px 30px; }
@@ -140,7 +146,7 @@ sync behaviour are unchanged.</p>
       </div>
       <div class="bar"><div class="next" style="background:color-mix(in srgb,var(--undefinedGrey) 20%,transparent);color:var(--textTertiary)">Next</div></div>
     </div>
-    <figcaption><b>Compact, collapsed.</b> One row per source. The dot carries severity; "Not synced" is spelled out so it doesn't rely on grey alone.</figcaption>
+    <figcaption><b>Compact, collapsed.</b> One row per source. The Show draws button is hidden while a card is collapsed. The dot carries severity; "Not synced" is spelled out so it doesn't rely on grey alone.</figcaption>
   </figure>
 
   <!-- 2. Compact, one expanded + selected -->
@@ -157,6 +163,7 @@ sync behaviour are unchanged.</p>
             <div class="note"><span class="w">⚠</span> 3 records skipped in last sync</div>
             <div><div class="k"><span class="ic-first">▦</span> First Record:</div><div class="v">27.01.1957</div></div>
             <div><div class="k"><span class="ic-last">◷</span> Latest Record:</div><div class="v">27.09.2026</div></div>
+            <span class="showdraws">☰ Show draws</span>
           </div>
         </div>
         <div class="ccard sev-medium"><div class="crow"><span class="dot"></span><span class="cname">EuroJackpot Archive</span><span class="iconbtn">↻</span><span class="disc">⌄</span></div></div>
@@ -164,7 +171,7 @@ sync behaviour are unchanged.</p>
       </div>
       <div class="bar"><div class="next">Next</div></div>
     </div>
-    <figcaption><b>Expanded and selected.</b> The chevron expands the details inline; tapping anywhere else on the card — the details included — selects it (border + checkmark). The last sync's skipped-records note, when there is one, is a full-width row between the count / badge and the record dates.</figcaption>
+    <figcaption><b>Expanded and selected.</b> The chevron expands the details inline; tapping anywhere else on the card — the details included — selects it (border + checkmark). The last sync's skipped-records note, when there is one, is a full-width row between the count / badge and the record dates. The last row is the full-width Show draws button.</figcaption>
   </figure>
 
   <!-- 3. Compact, refreshing -->
@@ -194,6 +201,7 @@ sync behaviour are unchanged.</p>
             <div><div class="k">Last sync</div><div><span class="badge">↻ Last synced: 30 Sep 2026 at 09:12</span></div></div>
             <div><div class="k"><span class="ic-first">▦</span> First Record:</div><div class="v">27.01.1957</div></div>
             <div><div class="k"><span class="ic-last">◷</span> Latest Record:</div><div class="v">27.09.2026</div></div>
+            <span class="showdraws">☰ Show draws</span>
           </div>
         </div>
         <div class="ccard sev-high"><div class="crow"><span class="dot"></span><span class="cname">Mini Lotto Mirror</span><span class="iconbtn">↻</span><span class="disc">⌄</span></div></div>
@@ -220,6 +228,7 @@ sync behaviour are unchanged.</p>
               <div class="col"><div class="k"><span class="ic-last">◷</span> Latest Record:</div><div class="v">27.09.2026</div></div>
               <span class="refresh">↻ Refresh</span>
             </div>
+            <span class="showdraws">☰ Show draws</span>
           </div>
           <div class="fcard sev-medium">
             <div class="fhead">
@@ -231,6 +240,7 @@ sync behaviour are unchanged.</p>
               <div class="col"><div class="k"><span class="ic-last">◷</span> Latest Record:</div><div class="v">23.09.2026</div></div>
               <span class="refresh">↻ Refresh</span>
             </div>
+            <span class="showdraws">☰ Show draws</span>
           </div>
           <div class="fcard sev-high">
             <div class="fhead">
@@ -242,6 +252,7 @@ sync behaviour are unchanged.</p>
               <div class="col"><div class="k"><span class="ic-last">◷</span> Latest Record:</div><div class="v">18.09.2026</div></div>
               <span class="refresh">↻ Refresh</span>
             </div>
+            <span class="showdraws">☰ Show draws</span>
           </div>
           <div class="fcard sev-none">
             <div class="fhead">
@@ -253,12 +264,13 @@ sync behaviour are unchanged.</p>
               <div class="col"><div class="k"><span class="ic-last">◷</span> Latest Record:</div><div class="v">N/A</div></div>
               <span class="refresh">↻ Refresh</span>
             </div>
+            <span class="showdraws">☰ Show draws</span>
           </div>
         </div>
       </div>
       <div class="bar"><div class="next">Next</div></div>
     </div>
-    <figcaption><b>Regular width (iPad / Mac).</b> Today's full card, unchanged, in an adaptive grid (columns of at least ~320 pt: 3 here, 2 on a narrower iPad, 1 when it falls back to compact). The Next bar keeps a fixed width at the trailing edge.</figcaption>
+    <figcaption><b>Regular width (iPad / Mac).</b> Today's full card plus a full-width Show draws row at its bottom, in an adaptive grid (columns of at least ~320 pt: 3 here, 2 on a narrower iPad, 1 when it falls back to compact). The Next bar keeps a fixed width at the trailing edge.</figcaption>
   </figure>
 
 </div>
@@ -270,11 +282,12 @@ sync behaviour are unchanged.</p>
     <li><b>Compact row.</b> Severity dot · name (checkmark when selected; "Not synced" inline when never synced) · refresh icon button · disclosure chevron. Minimum height 52 pt; the whole row except the two buttons selects the source, as today.</li>
     <li><b>Expand.</b> The chevron toggles an inline details block: record count, last-sync badge (severity-coloured, as on the full card), first and latest record. Expanded state lives in <code>SourceEntry.State</code> (an <code>isExpanded</code> flag toggled by an action), per TCA; several cards can be expanded at once; collapsed by default and not persisted.</li>
     <li><b>Refresh.</b> Icon-only on compact, labelled "Refresh" / "Refreshing" for VoiceOver; same spin and dimmed styling as the full card's button.</li>
-    <li><b>Full card.</b> Unchanged from today, including its accessibility-size reflow. Cards in one grid row share the row's height.</li>
+    <li><b>Full card.</b> Unchanged from today apart from the new last row, including its accessibility-size reflow. Cards in one grid row share the row's height.</li>
     <li><b>Accessibility.</b> The dot is decorative; severity is read from the badge text (compact: announced with the name, e.g. "MBNet Server, Last synced: 30 Sep 2026 at 09:12", or "Not synced"). The chevron is labelled "Show details" / "Hide details". At accessibility text sizes the compact row lets the name wrap onto two lines before the buttons shrink, and the details grid becomes one column.</li>
     <li><b>Skipped note.</b> Spec 005's note sits in the compact details as a full-width row between the Records / Last sync row and the First / Latest record row. LTA-4's "~N missing" line, once built, goes in the same details block.</li>
     <li><b>Expand animation.</b> The chevron animates the change (snappy), and no animation is used when Reduce Motion is on.</li>
     <li><b>Wide Next bar.</b> At regular width the Next button is 320 pt wide (one grid column) at the trailing edge.</li>
+    <li><b>Show draws.</b> Own control, full width, last row of the full card and of the compact card's expanded details; hidden while collapsed; never selects the card; wraps at word boundaries at accessibility sizes.</li>
     <li><b>Tokens.</b> New tokens for the dot size, compact row height and padding, and the grid's minimum column width; colours reuse the existing severity and refresh tokens.</li>
   </ul>
 </div>
