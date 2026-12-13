@@ -61,6 +61,34 @@ struct SourceEntry_Tests {
     }
 
     @MainActor
+    @Test(arguments: [false, true], [false, true])
+    func action_showDrawsButtonTapped_onlyAsksTheParent(_ isExpanded: Bool, _ isSelected: Bool) async throws {
+        for isRefreshing in [false, true] {
+            // FR-003: the button never chooses the source and never folds or opens the card; it also works while a
+            // sync runs (US2-AS6) and starts nothing itself.
+            let store = TestStore(
+                initialState: SourceEntry.State(
+                    id: "mbnet",
+                    name: "MBNet Server",
+                    lastSync: .fixedNow,
+                    lastSyncSeverity: .low,
+                    firstRecordDate: .fixedNow,
+                    lastRecordDate: .fixedNow,
+                    recordsCount: 1,
+                    isRefreshing: isRefreshing,
+                    isSelected: isSelected,
+                    isExpanded: isExpanded
+                )
+            ) {
+                SourceEntry()
+            }
+
+            await store.send(.showDrawsButtonTapped)
+            await store.receive(\.delegate.drawsRequested)
+        }
+    }
+
+    @MainActor
     @Test
     func action_cardTapped_isNotGuardedWhileRefreshing() async throws {
         // FR-017 / FR-019: unlike Refresh, choosing has no re-entrancy hazard and no data prerequisite,

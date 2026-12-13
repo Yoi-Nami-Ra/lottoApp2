@@ -130,6 +130,35 @@ struct SkippedRecordsNote: View {
     }
 }
 
+/// "Show draws": the way into a source's stored draws (spec 011). Full width of whatever it is placed in, the
+/// refresh button's look, and its own `Button` (plain style, like Refresh) so the card's tap gesture never also
+/// fires. The label wraps at word boundaries at accessibility sizes.
+struct ShowDrawsButton: View {
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Label {
+                Text(.showDraws)
+                    // Without it the list row cuts the text at the largest sizes instead of wrapping it.
+                    .fixedSize(horizontal: false, vertical: true)
+            } icon: {
+                Image(.showDraws)
+            }
+            .font(.showDraws)
+            .fontWeight(.showDraws)
+            .frame(maxWidth: .infinity)
+            .padding(.horizontal, .showDrawsHPadding)
+            .padding(.vertical, .showDrawsVPadding)
+            // The whole padded area is the target, not only the glyphs and text.
+            .contentShape(Rectangle())
+            .modifier(RefreshButtonStyle(isRefreshing: false))
+        }
+        .buttonStyle(PlainButtonStyle())
+        .accessibilityHint(Text(.showDrawsHint))
+    }
+}
+
 /// "First Record:" or "Latest Record:" with its icon and date, "N/A" when there is none — and, under the
 /// latest one, the "~N missing" estimate when it is above zero (spec 009 FR-007).
 struct RecordDateDetail: View {
@@ -244,6 +273,7 @@ extension Color {
 }
 
 extension Font {
+    fileprivate static let showDraws: Self = .caption
     fileprivate static let recordDateTitle: Self = .caption
     fileprivate static let recordDate: Self = .subheadline
     fileprivate static let skippedNote: Self = .caption
@@ -251,6 +281,7 @@ extension Font {
 }
 
 extension Font.Weight {
+    fileprivate static let showDraws: Self = .medium
     fileprivate static let recordDate: Self = .medium
 }
 
@@ -260,6 +291,7 @@ extension Animation {
 
 extension ImageType {
     fileprivate static let firstRecord: Self = .system("calendar")
+    fileprivate static let showDraws: Self = .system("list.bullet")
     fileprivate static let lastRecord: Self = .system("clock")
     fileprivate static let lastSync: Self = .system("arrow.trianglehead.2.clockwise.rotate.90")
     fileprivate static let refresh: Self = .system("arrow.trianglehead.2.clockwise.rotate.90")
@@ -292,6 +324,9 @@ extension CGFloat {
     fileprivate static let refreshCorners: Self = 8
     fileprivate static let refreshBorderWidth: Self = 1
 
+    fileprivate static let showDrawsHPadding: Self = 12
+    fileprivate static let showDrawsVPadding: Self = 10
+
     fileprivate static let skippedNoteHPadding: Self = 8
     fileprivate static let skippedNoteVPadding: Self = 4
     fileprivate static let skippedNoteCorners: Self = 8
@@ -308,6 +343,8 @@ extension Double {
 }
 
 extension LocalizedStringKey {
+    fileprivate static let showDraws: Self = "Show draws"
+    fileprivate static let showDrawsHint: Self = "Opens the stored draws"
     fileprivate static let firstRecordTitle: Self = "First Record:"
     fileprivate static let lastRecordTitle: Self = "Latest Record:"
     /// Grouped per locale ("~1,204 missing"); the tilde marks it as an estimate (spec 009).
@@ -334,6 +371,7 @@ private struct SourceCardPartsPreview: View {
             RecordDateDetail(kind: .latest, date: nil)
             RecordDateDetail(kind: .latest, date: .previewLastSync, missing: 3)
             RecordDateDetail(kind: .latest, date: .previewLastSync, missing: 1204)
+            ShowDrawsButton {}
             HStack {
                 SyncIcon(action: .fetch, isSyncing: false)
                     .padding(.previewRefreshPadding)
@@ -360,6 +398,13 @@ private struct SourceCardPartsPreview: View {
 #Preview("Card parts - dark") {
     SourceCardPartsPreview()
         .preferredColorScheme(.dark)
+}
+
+#Preview("Card parts - AX5") {
+    ShowDrawsButton {}
+        .padding()
+        .background(.backgroundSecondary)
+        .dynamicTypeSize(.accessibility5)
 }
 
 extension Date {

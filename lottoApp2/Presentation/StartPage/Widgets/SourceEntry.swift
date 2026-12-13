@@ -62,6 +62,7 @@ struct SourceEntry {
         case refreshButtonTapped
         case cardTapped
         case disclosureButtonTapped
+        case showDrawsButtonTapped
         case delegate(Delegate)
         case alert(PresentationAction<Alert>)
 
@@ -69,6 +70,7 @@ struct SourceEntry {
         enum Delegate: Equatable {
             case refreshRequested
             case selectionRequested
+            case drawsRequested
         }
         enum Alert: Equatable {}
     }
@@ -92,6 +94,11 @@ struct SourceEntry {
                 // Only shows or hides the details: no delegate, so it can never select or refresh (FR-007).
                 state.isExpanded.toggle()
                 return .none
+
+            case .showDrawsButtonTapped:
+                // Like the card tap, a pure intent: no guard (it works while a sync runs) and no state change,
+                // so it can never choose the source or fold the card (spec 011 FR-003).
+                return .send(.delegate(.drawsRequested))
 
             case .delegate, .alert:
                 return .none

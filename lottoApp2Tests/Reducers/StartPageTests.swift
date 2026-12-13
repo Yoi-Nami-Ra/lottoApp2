@@ -155,6 +155,165 @@ struct StartPage_Tests {
         }
     }
 
+    // MARK: - Show draws (spec 011)
+
+    /// A second source, so a test can tap one card while another is chosen.
+    private func otherEntry() -> SourceEntry.State {
+        SourceEntry.State(
+            id: "lotto",
+            name: "Lotto",
+            lastSync: .fixedNow,
+            lastSyncSeverity: .low,
+            firstRecordDate: .fixedNow,
+            lastRecordDate: .fixedNow,
+            recordsCount: 5
+        )
+    }
+
+    private var drawsOfMbnet: DrawsList.State {
+        DrawsList.State(sourceID: "mbnet", sourceName: "MBNet Server")
+    }
+
+    @MainActor
+    @Test(arguments: [true, false])
+    func showDraws_presentsTheList_andLeavesChoiceAndExpansionAlone(_ withChoice: Bool) async throws {
+        var other = otherEntry()
+        other.isExpanded = true
+        var state = StartPage.State(sources: [seededEntry(), other])
+        if withChoice {
+            state.selectedSourceID = "lotto"
+            state.applySelectionRules()
+        }
+        let store = TestStore(initialState: state) {
+            StartPage()
+                .dependency(\.blSources, .mock)
+        }
+
+        await store.send(.sources(.element(id: "mbnet", action: .showDrawsButtonTapped)))
+        await store.receive(\.sources[id: "mbnet"].delegate.drawsRequested) {
+            $0.draws = self.drawsOfMbnet
+        }
+        #expect(store.state.selectedSourceID == (withChoice ? "lotto" : nil))
+        #expect(store.state.isNextEnabled == withChoice)
+        #expect(store.state.sources[id: "mbnet"]?.isExpanded == false)
+        #expect(store.state.sources[id: "lotto"]?.isExpanded == true)
+    }
+
+    @MainActor
+    @Test
+    func showDraws_requestedAgain_keepsTheOpenList() async throws {
+        var open = drawsOfMbnet
+        open.status = .empty
+        let store = TestStore(initialState: StartPage.State(sources: [seededEntry()], draws: open)) {
+            StartPage()
+                .dependency(\.blSources, .mock)
+        }
+
+        await store.send(.sources(.element(id: "mbnet", action: .showDrawsButtonTapped)))
+        await store.receive(\.sources[id: "mbnet"].delegate.drawsRequested)
+        #expect(store.state.draws?.status == .empty)
+    }
+
+    @MainActor
+    @Test
+    func reload_keepsThePresentedList() async throws {
+        var open = drawsOfMbnet
+        open.status = .empty
+        let store = TestStore(initialState: StartPage.State(sources: [seededEntry()], draws: open)) {
+            StartPage()
+                .dependency(\.date, .constant(.fixedNow))
+        }
+
+        await store.send(.sourcesResponse([.mbnetMock])) {
+            $0.sources[id: "mbnet"]?.apply(.mbnetMock, now: .fixedNow)
+            $0.sources[id: "mbnet"]?.isSelected = true
+            $0.selectedSourceID = "mbnet"
+            $0.hasLoaded = true
+        }
+        #expect(store.state.draws == open)
+    }
+
+    @MainActor
+    @Test
+    func showDraws_whileRefreshing_keepsTheRefreshRunning() async throws {
+        let released = LockIsolated(false)
+        var logic = SourcesBLogic.mock
+        logic.fetchFrom = { _ in
+            while !released.value { await Task.yield() }
+            return .success(.refreshedMbnetMock)
+        }
+        let store = TestStore(initialState: StartPage.State(sources: [seededEntry()])) {
+            StartPage()
+                .dependency(\.blSources, logic)
+                .dependency(\.date, .constant(.fixedNow))
+        }
+
+        await store.send(.sources(.element(id: "mbnet", action: .refreshButtonTapped)))
+        await store.receive(\.sources[id: "mbnet"].delegate.refreshRequested) {
+            $0.sources[id: "mbnet"]?.isRefreshing = true
+        }
+        await store.send(.sources(.element(id: "mbnet", action: .showDrawsButtonTapped)))
+        await store.receive(\.sources[id: "mbnet"].delegate.drawsRequested) {
+            $0.draws = self.drawsOfMbnet
+        }
+        #expect(store.state.sources[id: "mbnet"]?.isRefreshing == true)
+
+        released.setValue(true)
+        await store.receive(\.refreshResponse) {
+            $0.sources[id: "mbnet"]?.isRefreshing = false
+            $0.sources[id: "mbnet"]?.apply(.refreshedMbnetMock, now: .fixedNow)
+        }
+        #expect(store.state.draws == drawsOfMbnet)
+    }
+
+    @MainActor
+    @Test
+    func cardTapped_choosesTheSource_andOpensNothing() async throws {
+        let store = TestStore(initialState: StartPage.State(sources: [seededEntry(), otherEntry()])) {
+            StartPage()
+        }
+
+        await store.send(.sources(.element(id: "mbnet", action: .cardTapped)))
+        await store.receive(\.sources[id: "mbnet"].delegate.selectionRequested) {
+            $0.selectedSourceID = "mbnet"
+            $0.sources[id: "mbnet"]?.isSelected = true
+        }
+        #expect(store.state.draws == nil)
+    }
+
+    @MainActor
+    @Test
+    func leavingTheList_cancelsTheRead() async throws {
+        var logic = SourcesBLogic.mock
+        logic.gameFor = { _ in
+            while !Task.isCancelled { await Task.yield() }
+            return .failure(.sourceUnavailable)
+        }
+        let store = TestStore(initialState: StartPage.State(sources: [seededEntry()], draws: drawsOfMbnet)) {
+            StartPage()
+                .dependency(\.blSources, logic)
+        }
+
+        await store.send(.draws(.presented(.task)))
+        await store.send(.draws(.dismiss)) {
+            $0.draws = nil
+        }
+    }
+
+    @MainActor
+    @Test
+    func draws_runsTheChildReducer() async throws {
+        let store = TestStore(initialState: StartPage.State(sources: [seededEntry()], draws: drawsOfMbnet)) {
+            StartPage()
+                .dependency(\.blSources, .mock)
+        }
+
+        await store.send(.draws(.presented(.task)))
+        await store.receive(\.draws.presented.drawsLoaded) {
+            $0.draws?.status = .populated(ReferenceDraws.threeOfFive.entries.reversed())
+        }
+    }
+
     // MARK: - Fetch or Refresh (spec 008)
 
     /// A never-synced `mbnet` entry, so a sync answered by the `mbnet` mocks is its first one.
