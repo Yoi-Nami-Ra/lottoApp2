@@ -84,6 +84,12 @@ struct StartPageView: View {
         .padding(.stateHPadding)
     }
 
+    /// An `Array`, because a lazy container can read a store collection off the main thread while an animation
+    /// runs, which traps (seen during a sync, LTA-42).
+    private var sourceStores: [StoreOf<SourceEntry>] {
+        Array(store.scope(state: \.sources, action: \.sources))
+    }
+
     /// The variant follows the width class, never the platform (spec 007 FR-001), so iPad split view and Mac
     /// window resizing switch it by themselves. Both variants drive the same store, so a switch keeps the
     /// selection, a sync in flight and every card's expanded state.
@@ -91,7 +97,7 @@ struct StartPageView: View {
     /// Compact width (iPhone, narrow split view): one compact card per row.
     private var sourcesList: some View {
         List {
-            ForEach(store.scope(state: \.sources, action: \.sources)) { sourceStore in
+            ForEach(sourceStores) { sourceStore in
                 CompactSourceEntryView(store: sourceStore)
                     // `SourceCardStyle` already draws the card; without these the row adds a second
                     // background, its own shadow, and a separator on top of it.
@@ -112,7 +118,7 @@ struct StartPageView: View {
                 columns: [GridItem(.adaptive(minimum: .gridMinColumn), spacing: .gridSpacing)],
                 spacing: .gridSpacing
             ) {
-                ForEach(store.scope(state: \.sources, action: \.sources)) { sourceStore in
+                ForEach(sourceStores) { sourceStore in
                     SourceEntryView(store: sourceStore)
                 }
             }
