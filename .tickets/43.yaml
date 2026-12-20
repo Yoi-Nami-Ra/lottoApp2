@@ -25,7 +25,7 @@ description: |
   screen in light, dark and tinted mode, and stay legible at 29 pt.
 platform: ios
 status: qa
-phase: Backlog
+phase: Polish
 priority: low
 parent: null
 blocked_by: []

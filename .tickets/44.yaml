@@ -24,7 +24,7 @@ description: |
   and 512 pt, with no checkerboard or white fringe, in light and dark.
 platform: macos
 status: qa
-phase: Backlog
+phase: Polish
 priority: low
 parent: null
 blocked_by: []

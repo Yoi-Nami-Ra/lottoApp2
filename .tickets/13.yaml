@@ -7,7 +7,7 @@ description: |
   BGAppRefreshTask) or sync-on-launch for stale sources.
 platform: ios
 status: idea
-phase: Backlog
+phase: Sources
 priority: low
 parent: null
 blocked_by: []

@@ -2,18 +2,86 @@ id: 41
 title: "Fix yellow status shown right after fresh sync"
 type: bug
 description: |
-  After a successful, fresh sync the source card status still shows yellow
-  instead of green. Expected: a just-synced source is green (severity is
-  derived from the injected clock, so elapsed time and the missing-records
-  estimate from LTA-4 should both be zero/low right after a sync).
-  Likely suspects: the missing-records estimate (`SourceEntry.missingEstimate`)
-  or the day-based severity rule being evaluated against the latest draw's
-  date rather than the sync time. Needs a reproduction (which source, which
-  state) before fixing; start with a failing regression test.
+  After a successful, fresh sync the source card status shows yellow (or red)
+  instead of green. Refined 2026-02-10: root cause found and decision made —
+  the estimate is anchored at the wrong date; it moves to the last sync.
+
+  **Already in place**
+  - Spec 009 (LTA-4, done) builds the whole pipeline: `DrawCadence` measures and
+  persists the cadence, `Source.missingEstimate(now:)` computes the estimate,
+  and `SyncSeverity.init(lastSync:missingEstimate:now:)` turns it into colour
+  (0 green, 1 yellow, 2+ red; day-based rule only without a cadence;
+  never-synced stays grey). The bug is the interval, not the machinery:
+  `DrawCadence.missing(since:now:)` (DrawCadence.swift:41) runs from
+  `latestRecord`, so a fresh sync on a normal between-draws day already
+  reports "~1 missing" (or more) and the estimate overrides the day-based
+  rule's green.
+  - Spec 009 deliberately accepted that behaviour ("Estimate is approximate"
+  edge case; Story 2 scenario 3 demands red "even if it synced minutes
+  ago"). This ticket reverses that decision: a successful sync fetched
+  everything published, so missing draws can only accrue since `lastSync`.
+
+  **Scope**
+  1. Amend spec 009 (`specs/009-missing-records-estimate/spec.md`) to the
+  sync-anchored formula: FR-004 becomes missing = ⌊cadence × days from
+  `lastSync` to now⌋ (negative interval clamped to 0; FR-005's 0/1/2+
+  colour thresholds unchanged); Story 1's Independent Test and acceptance
+  scenarios state the gap as time since the sync rather than since the
+  latest draw; Story 2 scenario 3 becomes "a source synced minutes ago is
+  green whatever its latest draw's age"; the "Estimate is approximate"
+  edge case is replaced (right after a sync the estimate is 0 and the
+  line is hidden).
+  2. Failing regression test first, in StartPageTests: a source with a
+  cadence whose latest stored draw is several days old, synced moments
+  before `now`, must end with `missingEstimate == 0` and
+  `lastSyncSeverity == .low`. The current
+  `refresh_success_recomputesTheEstimate` (StartPageTests.swift:341)
+  asserts the old behaviour (estimate 3 / `.high` "seconds ago") and is
+  rewritten to the sync-anchored expectation.
+  3. Fix the anchor: `DrawCadence.missing` takes the sync date (a clock
+  before the sync clamps to 0), and `Source.missingEstimate(now:)`
+  passes `lastSync` instead of `latestRecord`. `lastSync == nil` keeps
+  meaning no estimate (never-synced → grey, unchanged).
+  4. Update the existing estimate tests to the new anchor: the `missing`
+  cases in DrawCadenceTests.swift (lines 96–130) and any StartPageTests /
+  SourceEntryTests case that seeds a latest-draw-to-now gap — the gap
+  moves to lastSync-to-now.
+  5. The "~N missing" line follows automatically (hidden at 0, spec 009
+  FR-007) on both card variants; no view change expected, but previews
+  must not show a stale line after a sync.
+
+  **Out of scope**
+  - The day-based thresholds (2/4 days) and the estimate thresholds (0/1/2+)
+  — unchanged (FR-005/FR-006).
+  - The "~N missing" wording, accessibility and layout (spec 009 Story 3) —
+  unchanged.
+  - The skipped-records note (LTA-2, spec 005) and the Fetch/Refresh wording
+  (spec 008) — unchanged.
+  - Detecting draws a sync fetched but could not store (malformed rows are
+  the skipped note's job, spec 005) — not the estimate's.
+
+  **Done when**
+  - The regression test of scope 2 is written first and fails against the
+  current code, then passes with the fix.
+  - A fresh successful sync leaves the card green (`lastSyncSeverity ==
+  .low`), `missingEstimate == 0`, and no "~N missing" line, whatever the
+  age of the latest stored draw.
+  - The estimate grows with time since the last sync: with the cadence of
+  6 draws in the window (one per 2⅓ days) and a sync 7 days before `now`,
+  the estimate is 3 and the severity `.high` (number picked for the test;
+  ⌊6/14 × 7⌋ = 3).
+  - Sources without enough history keep the day-based colour and
+  never-synced sources stay `.notSynced` — their existing tests stay green
+  unchanged (`sourcesResponse_derivesSyncSeverityFromInjectedClock`,
+  `sourcesResponse_withoutSync_isNotSynced`).
+  - No line of spec 009 still claims a just-synced source can be yellow or
+  red.
+  - Full test suite green.
 platform: ios
-status: refine
-phase: Backlog
+status: ready
+phase: Polish
 priority: medium
 parent: null
 blocked_by: []
 designs: []
+quest: side
