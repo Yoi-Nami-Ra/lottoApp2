@@ -1,6 +1,7 @@
 tag: LTA
 name: "lottoApp2"
 platforms: [ios, ipad, macos, visionos]
+phases: [MVP, Polish, Analysis, Sources, Backlog]
 start: |                            # prompt run by `/tickets start <key>`
   * analyze {key} - show short summary of what should be done
      * if the ticket does not need the speckit flow (e.g. a small fix, config or docs change), say so here

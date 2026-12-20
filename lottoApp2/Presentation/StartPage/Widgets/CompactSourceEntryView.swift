@@ -114,9 +114,13 @@ struct CompactSourceEntryView: View {
     private var details: some View {
         VStack(alignment: .leading, spacing: .detailsSpacing) {
             Divider()
-            detailsBody
-                // Lines the details up under the name rather than under the dot.
-                .padding(.leading, .detailsLeadingInset)
+            VStack(alignment: .leading, spacing: .detailsSpacing) {
+                detailsBody
+                // Last row of the expanded details, the width of the skipped-records note's row (spec 011).
+                ShowDrawsButton { store.send(.showDrawsButtonTapped) }
+            }
+            // Lines the details up under the name rather than under the dot.
+            .padding(.leading, .detailsLeadingInset)
         }
     }
 

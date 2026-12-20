@@ -40,6 +40,11 @@ struct StartPageView: View {
                 ) { blocksStore in
                     BlocksPageView(store: blocksStore)
                 }
+                .navigationDestination(
+                    item: $store.scope(state: \.draws, action: \.draws)
+                ) { drawsStore in
+                    DrawsListView(store: drawsStore)
+                }
         }
     }
 

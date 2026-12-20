@@ -49,6 +49,31 @@ nonisolated final class lottoApp2UITests: XCTestCase {
         XCTAssertTrue(syncButton.exists, "card is missing its '\(syncLabel)' button")
     }
 
+    /// LTA-11 / FR-013: "Show draws" opens the draws list, and back returns to the start page. It checks no rows
+    /// or texts: the simulator may or may not hold synced data. "MBNet Server" is no cue, the list's header shows it too.
+    @MainActor
+    func testShowDrawsOpensTheListAndBackReturnsToTheStartPage() throws {
+        let app = XCUIApplication()
+        app.launch()
+
+        XCTAssertTrue(app.staticTexts["MBNet Server"].waitForExistence(timeout: 5))
+        let showDetails = app.buttons["Show details"]
+        if showDetails.exists {
+            showDetails.tap()
+            XCTAssertTrue(app.buttons["Hide details"].waitForExistence(timeout: 5),
+                          "the compact card did not expand")
+        }
+
+        let showDraws = app.buttons["Show draws"]
+        XCTAssertTrue(showDraws.waitForExistence(timeout: 5), "the card has no Show draws button")
+        showDraws.tap()
+        XCTAssertTrue(app.navigationBars["Draws"].waitForExistence(timeout: 5), "the draws list did not open")
+
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        XCTAssertTrue(showDraws.waitForExistence(timeout: 5), "back did not return to the start page")
+        XCTAssertFalse(app.navigationBars["Draws"].exists, "the draws list is still showing")
+    }
+
     /// LTA-37: a blank title rename must put the old name back on screen, and a real one must still show,
     /// trimmed. The system title field changes the bar by itself, so only a UI test can see this.
     @MainActor

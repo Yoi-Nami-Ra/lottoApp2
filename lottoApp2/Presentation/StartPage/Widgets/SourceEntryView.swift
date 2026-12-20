@@ -21,6 +21,8 @@ struct SourceEntryView: View {
                 SkippedRecordsNote(count: count)
             }
             details
+            // Last row, always: whatever the sync history or state (spec 011 FR-001, FR-005).
+            ShowDrawsButton { store.send(.showDrawsButtonTapped) }
         }
         .modifier(SourceCardStyle.sourceCardStyle(isSelected: store.isSelected))
         // A tap gesture rather than wrapping the card in a `Button`: the Refresh button lives inside, and

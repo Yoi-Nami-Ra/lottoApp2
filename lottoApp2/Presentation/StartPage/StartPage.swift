@@ -23,6 +23,7 @@ struct StartPage {
         /// returning from swapping the populated list back to a loading indication.
         var hasLoaded: Bool = false
         @Presents var blocks: BlocksPage.State?
+        @Presents var draws: DrawsList.State?
 
         var isNextEnabled: Bool { selectedSourceID != nil }
 
@@ -55,6 +56,7 @@ struct StartPage {
         case sources(IdentifiedActionOf<SourceEntry>)
         case nextButtonTapped
         case blocks(PresentationAction<BlocksPage.Action>)
+        case draws(PresentationAction<DrawsList.Action>)
     }
 
     private enum CancelID: nonisolated Hashable, Sendable {
@@ -132,6 +134,13 @@ struct StartPage {
                 state.applySelectionRules()
                 return .none
 
+            case let .sources(.element(id: id, action: .delegate(.drawsRequested))):
+                // Presenting never touches the choice or any card's expansion (FR-003). A second request keeps
+                // the open list as it is (FR-006): assigning only when nothing is presented.
+                guard state.draws == nil, let entry = state.sources[id: id] else { return .none }
+                state.draws = DrawsList.State(sourceID: entry.id, sourceName: entry.name)
+                return .none
+
             case .nextButtonTapped:
                 // The button is disabled without a choice; the guard is here too so the rule holds
                 // however the action arrives. Assigning `blocks` is idempotent, which is what makes a
@@ -143,7 +152,7 @@ struct StartPage {
                 state.blocks = BlocksPage.State(sourceID: entry.id, sourceName: entry.name)
                 return .none
 
-            case .sources, .blocks:
+            case .sources, .blocks, .draws:
                 return .none
             }
         }
@@ -152,6 +161,9 @@ struct StartPage {
         }
         .ifLet(\.$blocks, action: \.blocks) {
             BlocksPage()
+        }
+        .ifLet(\.$draws, action: \.draws) {
+            DrawsList()
         }
     }
 }
