@@ -48,7 +48,7 @@ description: |
   description records this and how the fix was checked on the simulator.
   - The full test suite is green.
 platform: ios
-status: qa
+status: done
 phase: Polish
 priority: medium
 parent: null
