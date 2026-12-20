@@ -69,7 +69,7 @@ nonisolated extension Source {
         recordsCount: 120,
         latestRecord: .now.addingTimeInterval(-180_000),
         firstRecord: Date(timeIntervalSince1970: 18_223_210),
-        // ~2 days since a 3-a-week draw: nothing missing yet, green (spec 009).
+        // ~1 day since the sync at 3 a week: nothing missing yet, green (spec 009).
         cadence: DrawCadence(drawsInWindow: 6)
     )
 
@@ -80,7 +80,7 @@ nonisolated extension Source {
         recordsCount: 110,
         latestRecord: .now.addingTimeInterval(-600_000),
         firstRecord: Date(timeIntervalSince1970: 18_223_210),
-        // ~7 days at 3 a fortnight: "~1 missing", yellow.
+        // ~5 days since the sync at 3 a fortnight: "~1 missing", yellow.
         cadence: DrawCadence(drawsInWindow: 3)
     )
 
@@ -97,7 +97,7 @@ nonisolated extension Source {
         recordsCount: 5340,
         latestRecord: .now.addingTimeInterval(-900_000),
         firstRecord: Date(timeIntervalSince1970: 18_223_210),
-        // ~10 days at 3 a week: "~4 missing", red.
+        // ~9 days since the sync at 3 a week: "~3 missing", red.
         cadence: DrawCadence(drawsInWindow: 6)
     )
 

@@ -6,7 +6,7 @@
 
 **Status**: Draft
 
-**Input**: User description: "LTA-4 — Estimate missing records from last two weeks. Use the last two full weeks of draws to learn a source's draw cadence and estimate how many records are missing since the latest stored record. Severity: the estimate replaces the day-based rule — 0 missing is green, 1 is yellow, 2 or more is red; without enough history the existing day-based rule applies unchanged; a never-synced source stays 'not synced'. Window: the two full Monday–Sunday weeks before the week that holds the latest stored draw; 'not enough history' means stored draws don't reach back to the start of that window, or the window holds no draws. Formula: rate = draws in the window ÷ 14; missing = floor(rate × days from the latest record to now), days fractional. Card: a '~N missing' line next to Latest Record, hidden when N is 0 or when there's no estimate. The source carries only the cadence; the start page computes missing and severity from it, the latest record and the injected clock. Weeks use a Gregorian calendar with Monday first, injected for deterministic tests. Tests first; light/dark previews for each severity with and without an estimate."
+**Input**: User description: "LTA-4 — Estimate missing records from last two weeks. Use the last two full weeks of draws to learn a source's draw cadence and estimate how many records are missing since the latest stored record (superseded by LTA-41: since the last sync). Severity: the estimate replaces the day-based rule — 0 missing is green, 1 is yellow, 2 or more is red; without enough history the existing day-based rule applies unchanged; a never-synced source stays 'not synced'. Window: the two full Monday–Sunday weeks before the week that holds the latest stored draw; 'not enough history' means stored draws don't reach back to the start of that window, or the window holds no draws. Formula: rate = draws in the window ÷ 14; missing = floor(rate × days from the latest record to now; superseded by LTA-41: from the last sync), days fractional. Card: a '~N missing' line next to Latest Record, hidden when N is 0 or when there's no estimate. The source carries only the cadence; the start page computes missing and severity from it, the latest record and the injected clock. Weeks use a Gregorian calendar with Monday first, injected for deterministic tests. Tests first; light/dark previews for each severity with and without an estimate."
 
 ## Clarifications
 
@@ -15,20 +15,24 @@
 - Q: Where should a source's cadence be worked out and kept? → A: Once after each successful sync, stored with the source's metadata (like the spec 005 skipped count). Metadata saved before this feature has no cadence, so that source shows no estimate until its next successful sync.
 - Q: Which time zone defines the Monday–Sunday weeks? → A: UTC, the zone the draws are dated in (Gregorian, Monday first).
 
+### LTA-41
+
+- The estimate is anchored at the last successful sync, not at the latest stored draw: a successful sync fetches everything published, so draws can only go missing after it. This supersedes the original input's formula.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - See how many draws a source is probably missing (Priority: P1)
 
-A person opens the start page. For each source that has enough history, the card works out how often that source normally publishes draws, from the two full weeks before its latest stored draw. It then estimates how many draws should have appeared since that latest draw, and shows "~N missing" next to the Latest Record date. The person can tell at a glance whether the stored history is current, instead of guessing from the date of the last sync.
+A person opens the start page. For each source that has enough history, the card works out how often that source normally publishes draws, from the two full weeks before its latest stored draw. It then estimates how many draws should have appeared since the last sync, and shows "~N missing" next to the Latest Record date. The person can tell at a glance whether the stored history is current, instead of guessing from the date of the last sync.
 
-**Why this priority**: This is the information the ticket adds. The date of the last sync says when the app last asked, not whether the data is complete. A source synced yesterday can still lack a week of draws if the source published late, and a source synced a week ago can be complete if it publishes rarely.
+**Why this priority**: This is the information the ticket adds. The date of the last sync says when the app last asked, not whether the data is complete. A source synced a week ago can lack several draws if it publishes often, and can be complete if it publishes rarely.
 
-**Independent Test**: Give a source a stored history with a regular cadence, for example 3 draws a week for the last month, and a latest draw several days ago. Open the start page. The card shows the expected "~N missing" next to Latest Record. With no gap, no line is shown.
+**Independent Test**: Give a source a stored history with a regular cadence, for example 3 draws a week for the last month, and a last sync several days ago. Open the start page. The card shows the expected "~N missing" next to Latest Record. Right after a sync, no line is shown.
 
 **Acceptance Scenarios**:
 
-1. **Given** a source that published 6 draws in the two full weeks before the week of its latest draw (rate 6 ÷ 14 per day), with that latest draw 7 days before now, **When** the card renders, **Then** it shows "~3 missing" next to Latest Record (⌊6/14 × 7⌋ = 3).
-2. **Given** the same source with its latest draw 1 day before now, **When** the card renders, **Then** no missing line is shown (⌊6/14 × 1⌋ = 0).
+1. **Given** a source that published 6 draws in the two full weeks before the week of its latest draw (rate 6 ÷ 14 per day), last synced 7 days before now, **When** the card renders, **Then** it shows "~3 missing" next to Latest Record (⌊6/14 × 7⌋ = 3).
+2. **Given** the same source last synced 1 day before now, **When** the card renders, **Then** no missing line is shown (⌊6/14 × 1⌋ = 0).
 3. **Given** a source whose estimate is exactly 1, **When** the card renders, **Then** it shows "~1 missing".
 4. **Given** a source whose stored draws don't reach back to the start of the two-week window, **When** the card renders, **Then** no missing line is shown.
 5. **Given** a source whose two-week window holds no draws at all, **When** the card renders, **Then** no missing line is shown.
@@ -43,16 +47,17 @@ The coloured sync badge, and the dot on the compact card, now reflect how much d
 
 **Why this priority**: The colour is the first thing a person reads on the card. Keeping it on the old day-based rule while the line beside it says "~3 missing" would contradict the estimate. It ships with Story 1.
 
-**Independent Test**: For one source with enough history, vary how long ago its latest draw was so the estimate is 0, 1 and 3. The badge is green, yellow and red. For a source without enough history, vary the time since its last sync. The badge follows today's thresholds (green under 2 days, yellow under 4, red from 4).
+**Independent Test**: For one source with enough history, vary how long ago its last sync was so the estimate is 0, 1 and 3. The badge is green, yellow and red. For a source without enough history, vary the time since its last sync. The badge follows today's thresholds (green under 2 days, yellow under 4, red from 4).
 
 **Acceptance Scenarios**:
 
-1. **Given** a source with an estimate of 0 missing, **When** the card renders, **Then** the badge is green, however long ago the last sync was.
+1. **Given** a source with an estimate of 0 missing, **When** the card renders, **Then** the badge is green.
 2. **Given** a source with an estimate of exactly 1 missing, **When** the card renders, **Then** the badge is yellow.
-3. **Given** a source with an estimate of 2 or more missing, **When** the card renders, **Then** the badge is red, even if it synced minutes ago.
+3. **Given** a source with enough history that synced minutes ago, **When** the card renders, **Then** the badge is green, whatever its latest draw's age.
 4. **Given** a source without enough history, **When** the card renders, **Then** the badge follows today's day-based rule, unchanged.
 5. **Given** a source that has never synced, **When** the card renders, **Then** it stays "not synced" (grey).
-6. **Given** a sync that brings in the missing draws, **When** the sync finishes, **Then** the estimate and the colour are recomputed from the new latest draw and history.
+6. **Given** a sync that brings in the missing draws, **When** the sync finishes, **Then** the estimate and the colour are recomputed from the new sync date and history.
+7. **Given** a source with an estimate of 2 or more missing, **When** the card renders, **Then** the badge is red.
 
 ---
 
@@ -74,15 +79,15 @@ The missing line is legible in light and dark appearance and at every text size,
 
 ### Edge Cases
 
-- **Latest draw in the current week**: the window is still the two full weeks *before* that week, so a source synced today is measured on settled weeks, not on a partial one.
-- **Source left unsynced for weeks**: the window is anchored on the latest stored draw, not on today, so it still holds data and an estimate is made. That estimate grows with the gap.
+- **Latest draw in the current week**: the window is still the two full weeks *before* that week, so the cadence is measured on settled weeks, not on a partial one.
+- **Source left unsynced for weeks**: the window is anchored on the latest stored draw, not on today, so it still holds data and an estimate is made. That estimate grows with the time since the last sync.
 - **History that starts inside the window**: not enough history. No estimate, and the day-based severity applies.
-- **Window with draws but a low rate** (for example 1 draw in 14 days): the estimate stays 0 until about 14 days have passed since the latest draw. That is expected for a rare draw.
-- **Clock before the latest draw** (device clock wrong): the interval is treated as 0, so nothing is missing and the colour is green.
+- **Window with draws but a low rate** (for example 1 draw in 14 days): the estimate stays 0 until about 14 days have passed since the last sync. That is expected for a rare draw.
+- **Clock before the last sync** (device clock wrong): the interval is treated as 0, so nothing is missing and the colour is green.
 - **Very large gaps**: the estimate is shown in full, with the locale's number grouping (for example "~1,204 missing").
 - **Draw days and time zones**: draws are dated at midnight UTC, so the weeks are Monday–Sunday in UTC. A device in another time zone sees the same estimate.
 - **Metadata from before this feature**: it has no cadence, so the card shows no estimate and uses the day-based colour until the next successful sync stores one.
-- **Estimate is approximate**: just after a sync, a source that draws a few times a week can show "~1 missing" before its next draw is due. The "~" signals that this is an estimate, and the decision accepts it.
+- **Right after a sync**: the estimate is 0, so the line is hidden and the colour is green. The "~" signals that the later, non-zero figure is an estimate.
 
 ## Requirements *(mandatory)*
 
@@ -91,7 +96,7 @@ The missing line is legible in light and dark appearance and at every text size,
 - **FR-001**: The system MUST derive, for each source with stored draws, its cadence: the number of stored draws dated within the two full Monday–Sunday weeks before the week that holds the latest stored draw, divided by 14, in draws per day.
 - **FR-002**: The system MUST treat the cadence as unavailable when the earliest stored draw is later than the start of that window, or when the window holds no draws.
 - **FR-003**: The cadence MUST be derived after every successful sync from the full stored set (after merging), MUST be persisted with the source's metadata so it survives a relaunch, and MUST be available whenever the start page lists the sources without reading the stored draws. A failed sync MUST leave the stored cadence unchanged. Metadata written before this feature MUST still load, with no cadence.
-- **FR-004**: The start page MUST estimate the missing records as ⌊cadence × days from the latest stored draw to now⌋, with days as a fractional interval taken from the app's injected clock, and a negative interval treated as 0.
+- **FR-004**: The start page MUST estimate the missing records as ⌊cadence × days from the last successful sync (`lastSync`) to now⌋, with days as a fractional interval taken from the app's injected clock, and a negative interval treated as 0.
 - **FR-005**: When an estimate is available, the sync severity MUST be green for 0 missing, yellow for 1, and red for 2 or more, replacing the day-based rule for that source.
 - **FR-006**: When no estimate is available, the sync severity MUST follow the existing day-based rule unchanged. A never-synced source MUST stay "not synced".
 - **FR-007**: Both card variants MUST show a "~N missing" line next to the Latest Record date when the estimate is greater than 0. The line MUST be hidden when the estimate is 0 or unavailable.
@@ -104,7 +109,7 @@ The missing line is legible in light and dark appearance and at every text size,
 - **Source**: a lottery data source as the app presents it. Gains its cadence (draws per day), which is absent when there isn't enough history.
 - **Source metadata**: the persisted per-source sync analytics. Gains the cadence derived at the last successful sync.
 - **Cadence window**: the two full Monday–Sunday weeks before the week holding a source's latest stored draw. It is the sample the cadence is measured on.
-- **Missing estimate**: ⌊cadence × days since the latest draw⌋. It is shown on the cards and decides the severity colour. It is never stored, because it changes as time passes.
+- **Missing estimate**: ⌊cadence × days since the last sync⌋. It is shown on the cards and decides the severity colour. It is never stored, because it changes as time passes.
 
 ## Success Criteria *(mandatory)*
 

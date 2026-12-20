@@ -28,5 +28,5 @@ The previews in `SourceEntryView.swift` and `CompactSourceEntryView.swift` (expa
 
 ## 3. Run the app
 
-Sync MBNet and expand its card. With a recent draw there is no "~N missing" and the badge is green. Moving
+Sync MBNet and expand its card. Right after the sync there is no "~N missing" and the badge is green. Moving
 the device clock forward a week shows "~N missing" and a red badge.

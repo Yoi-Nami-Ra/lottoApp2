@@ -65,7 +65,7 @@ open — raise it rather than guessing.
 - **Missing records** (spec 009) — `DrawCadence` (Domain/BLogic) counts the draws in the two full UTC
   Monday-first weeks before the latest draw's week (`nil` without enough history). `LocalStore` stores it at
   every save as `SourceMeta.drawsInWindow`, lifted to `Source.cadence`, so listing never reads the draws.
-  `SourceEntry` turns it into `missingEstimate` (⌊count × elapsed / 14 days⌋, from the injected clock). With
+  `SourceEntry` turns it into `missingEstimate` (⌊count × time since `lastSync` / 14 days⌋, from the injected clock; LTA-41). With
   an estimate, severity is 0 → green, 1 → yellow, 2+ → red; without one, the day-based rule still applies.
   Both cards show "~N missing" under Latest Record.
 

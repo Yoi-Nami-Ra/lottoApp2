@@ -2,8 +2,8 @@
 //  DrawCadence.swift
 //  lottoApp2
 //
-//  How often a source publishes draws, and from that how many it has probably published since its latest
-//  stored one (spec 009, LTA-4). Pure rules: the Data layer measures the cadence when it writes metadata,
+//  How often a source publishes draws, and from that how many it has probably published since the
+//  last sync (spec 009, LTA-4). Pure rules: the Data layer measures the cadence when it writes metadata,
 //  and the start page turns it into an estimate with its injected clock.
 //
 
@@ -36,10 +36,10 @@ nonisolated struct DrawCadence: Equatable, Sendable {
         return count > 0 ? DrawCadence(drawsInWindow: count) : nil
     }
 
-    /// ⌊draws per day × days since `latestRecord`⌋, with days fractional and a clock before the latest draw
-    /// counted as no time at all (FR-004).
-    func missing(since latestRecord: Date, now: Date) -> Int {
-        let elapsed = max(0, now.timeIntervalSince(latestRecord))
+    /// ⌊draws per day × days since `lastSync`⌋, with days fractional and a clock before the sync counted as
+    /// no time at all (FR-004). A sync fetches everything published, so draws can only go missing after it.
+    func missing(since lastSync: Date, now: Date) -> Int {
+        let elapsed = max(0, now.timeIntervalSince(lastSync))
         return Int((Double(drawsInWindow) * elapsed / .window).rounded(.down))
     }
 }

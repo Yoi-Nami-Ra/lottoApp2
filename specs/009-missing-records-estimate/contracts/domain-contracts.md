@@ -7,7 +7,7 @@ nonisolated struct DrawCadence: Equatable, Sendable {
     let drawsInWindow: Int                       // ≥ 1
     var drawsPerDay: Double { Double(drawsInWindow) / 14 }
     static func measure(drawDates: [Date], calendar: Calendar) -> DrawCadence?
-    func missing(since latestRecord: Date, now: Date) -> Int
+    func missing(since lastSync: Date, now: Date) -> Int
 }
 extension Calendar { static let drawWeeks: Calendar }   // Gregorian, UTC, firstWeekday = 2
 ```

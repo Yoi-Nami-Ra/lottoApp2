@@ -494,15 +494,43 @@ struct StartPage_Tests {
 
     @MainActor
     @Test
+    func sourcesResponse_justSynced_isGreenWhateverTheLatestDrawsAge() async throws {
+        // LTA-41 regression: missing draws accrue since the last sync, not since the latest stored draw.
+        let synced = Source(
+            name: "mbnet", displayName: "MBNet Server", lastSync: Date.fixedNow.addingTimeInterval(-60),
+            recordsCount: 7380, latestRecord: Date.fixedNow.addingTimeInterval(-7 * 86_400),
+            cadence: DrawCadence(drawsInWindow: 6)
+        )
+        let store = TestStore(initialState: StartPage.State()) {
+            StartPage()
+                .dependency(\.date, .constant(.fixedNow))
+        }
+
+        await store.send(.sourcesResponse([synced])) {
+            $0.sources = [synced.sourceEntryState(now: .fixedNow)]
+            $0.sources[id: "mbnet"]?.isSelected = true
+            $0.selectedSourceID = "mbnet"
+            $0.hasLoaded = true
+        }
+        #expect(store.state.sources[id: "mbnet"]?.missingEstimate == 0)
+        #expect(store.state.sources[id: "mbnet"]?.lastSyncSeverity == .low)
+    }
+
+    @MainActor
+    @Test
     func refresh_success_recomputesTheEstimate() async throws {
         // Spec 009 FR-009: the estimate and its colour follow the fetched source and the injected clock.
         let fetched = Source(
             name: "mbnet", displayName: "MBNet Server", lastSync: .fixedNow, recordsCount: 7380,
             latestRecord: Date.fixedNow.addingTimeInterval(-7 * 86_400), cadence: DrawCadence(drawsInWindow: 6)
         )
+        let stale = Source(
+            name: "mbnet", displayName: "MBNet Server", lastSync: Date.fixedNow.addingTimeInterval(-7 * 86_400),
+            recordsCount: 7380, latestRecord: fetched.latestRecord, cadence: fetched.cadence
+        )
         var blSources = SourcesBLogic.mock
         blSources.fetchFrom = { _ in .success(fetched) }
-        let store = TestStore(initialState: StartPage.State(sources: [seededEntry()])) {
+        let store = TestStore(initialState: StartPage.State(sources: [stale.sourceEntryState(now: .fixedNow)])) {
             StartPage()
                 .dependency(\.blSources, blSources)
                 .dependency(\.date, .constant(.fixedNow))
@@ -516,9 +544,9 @@ struct StartPage_Tests {
             $0.sources[id: "mbnet"]?.isRefreshing = false
             $0.sources[id: "mbnet"]?.apply(fetched, now: .fixedNow)
         }
-        // A sync seconds ago, yet three draws behind: red, not the day rule's green.
-        #expect(store.state.sources[id: "mbnet"]?.missingEstimate == 3)
-        #expect(store.state.sources[id: "mbnet"]?.lastSyncSeverity == .high)
+        // Three draws behind before the sync; a sync seconds ago is green, however old the latest draw.
+        #expect(store.state.sources[id: "mbnet"]?.missingEstimate == 0)
+        #expect(store.state.sources[id: "mbnet"]?.lastSyncSeverity == .low)
     }
 
     @MainActor
