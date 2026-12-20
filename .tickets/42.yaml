@@ -3,16 +3,55 @@ title: "Fix refresh icon floating sideways on press"
 type: bug
 description: |
   Pressing Refresh on a source card plays a broken animation: the refresh
-  icon floats sideways instead of spinning in place. Likely an implicit
-  animation applied to the icon's position/layout (for example the Fetch/
-  Refresh label swap from LTA-3 or the in-progress state change) rather than
-  only its rotation. Needs a check on both the compact and full cards.
-  Done when the icon stays put (rotates in place, if animated at all) on
-  both cards, in light and dark.
+  icon floats sideways instead of spinning in place.
+
+  **Already in place**
+  - Both cards draw the icon with the shared `SyncIcon` in
+  `SourceCardParts.swift`, so the fix has one place to go. The spinning
+  sync arrows while syncing are required by spec 008 FR-005 (LTA-3).
+  - Cause, from reading the code (not yet reproduced): `SyncIcon` puts
+  `.animation(isSyncing ? .refreshSpin : .default, value: isSyncing)` on the
+  whole image, so the endlessly repeating spin animation also covers every
+  other change made in the same update, including the icon's position. On the
+  full card the label grows from "Refresh" to "Refreshing…" (or "Fetch" to
+  "Fetching…"), which moves the icon, and that move then repeats forever.
+  - The compact card's button is icon-only in a fixed frame, so it is probably
+  not affected. This is unverified.
+
+  **Scope**
+  1. In `SyncIcon`, limit the repeating animation to the rotation, so position,
+  size and glyph changes are never repeated (for example with
+  `.symbolEffect(.rotate, isActive:)` or a scoped `animation(_:body:)`).
+  2. When the sync ends, the icon returns to its idle glyph without sliding or
+  spinning backwards.
+  3. A card that appears while its source is already syncing (for example
+  after a width change between compact and full) shows a spinning icon.
+  4. Check both card variants on the simulator, for Refresh and for Fetch.
+
+  **Out of scope**
+  - Reduce Motion: the spin keeps running with it on, as today.
+  - The button's labels, colours, dimming and disabled state (specs 007 and
+  008), and the full card's button changing width with its label.
+  - The status colour shown after a sync (LTA-41).
+  - View snapshot tests (LTA-16).
+
+  **Done when**
+  - On the full and compact cards, during Fetch and Refresh, the icon stays in
+  place and rotates around its own centre; checked on the simulator in light
+  and dark.
+  - When the sync ends, whether it succeeded or failed, the icon is still,
+  in place, and shows the idle glyph.
+  - A card that appears mid-sync spins.
+  - `SyncIcon` previews cover idle and syncing in light and dark.
+  - No reducer or Domain behaviour changes, and an in-flight view animation has
+  no unit-test seam, so there is no failing regression test first. The PR
+  description records this and how the fix was checked on the simulator.
+  - The full test suite is green.
 platform: ios
-status: refine
-phase: Backlog
+status: qa
+phase: Polish
 priority: medium
 parent: null
 blocked_by: []
 designs: []
+quest: main
