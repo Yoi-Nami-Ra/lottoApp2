@@ -53,7 +53,7 @@ description: |
   - Previews exist as in Scope 6, and "Show draws" pushes the list on compact
     and regular layouts without changing the chosen source.
 platform: ios
-status: in-progress
+status: done
 phase: Polish
 priority: medium
 parent: null
