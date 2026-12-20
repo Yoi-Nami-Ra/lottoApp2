@@ -1,0 +1,12 @@
+id: 45
+title: "No way to get back from results"
+type: bug
+description: |-
+  When I select to view results of a chain there is no way to get back
+platform: macos
+status: idea
+phase: Backlog
+priority: medium
+parent: null
+blocked_by: []
+designs: []
