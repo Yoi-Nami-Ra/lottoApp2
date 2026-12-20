@@ -61,14 +61,18 @@ struct RefreshButtonStyle: ViewModifier {
 
 /// The sync button's glyph: the action's own while idle — a download arrow for Fetch, the sync arrows for
 /// Refresh — and the spinning sync arrows while any sync runs (spec 008 FR-005, clarification Q2).
+///
+/// The spin is a symbol effect, not a repeating `animation(_:value:)`: that one also repeated whatever else
+/// changed in the same update, so the icon drifted to and fro when the label beside it grew (LTA-42).
 struct SyncIcon: View {
     let action: SourceEntry.SyncAction
     let isSyncing: Bool
 
     var body: some View {
         Image(isSyncing ? .refresh : ImageType.syncIdle[action, default: .refresh])
-            .rotationEffect(.degrees(isSyncing ? .refreshSpinDegrees : 0))
-            .animation(isSyncing ? .refreshSpin : .default, value: isSyncing)
+            .symbolEffect(.rotate, options: .repeat(.continuous), isActive: isSyncing)
+            // A stopped effect first turns on for a few seconds; a fresh view is still as soon as the sync ends.
+            .id(isSyncing)
     }
 }
 
@@ -285,10 +289,6 @@ extension Font.Weight {
     fileprivate static let recordDate: Self = .medium
 }
 
-extension Animation {
-    fileprivate static let refreshSpin: Self = .linear(duration: 1).repeatForever(autoreverses: false)
-}
-
 extension ImageType {
     fileprivate static let firstRecord: Self = .system("calendar")
     fileprivate static let showDraws: Self = .system("list.bullet")
@@ -339,7 +339,6 @@ extension CGFloat {
 extension Double {
     fileprivate static let lightOpacity: Self = 0.15
     fileprivate static let darkOpacity: Self = 0.35
-    fileprivate static let refreshSpinDegrees: Self = 360
 }
 
 extension LocalizedStringKey {
