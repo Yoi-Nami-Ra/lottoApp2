@@ -96,38 +96,38 @@ nonisolated struct DrawCadence_Tests {
     // MARK: - missing
 
     private let sixInWindow = DrawCadence(drawsInWindow: 6)
-    private static let latest = Self.day("2026-09-30")
+    private static let lastSync = Self.day("2026-09-30")
 
     @Test
     func sevenDaysAtThreeAWeek_isThreeMissing() {
         // US1-AS1: ⌊6/14 × 7⌋ = 3 exactly — kept exact by storing the count (research R2).
-        #expect(sixInWindow.missing(since: Self.latest, now: Self.latest.addingTimeInterval(7 * .day)) == 3)
+        #expect(sixInWindow.missing(since: Self.lastSync, now: Self.lastSync.addingTimeInterval(7 * .day)) == 3)
     }
 
     @Test
     func oneDay_isNothingMissing() {
         // US1-AS2: ⌊6/14 × 1⌋ = 0.
-        #expect(sixInWindow.missing(since: Self.latest, now: Self.latest.addingTimeInterval(.day)) == 0)
+        #expect(sixInWindow.missing(since: Self.lastSync, now: Self.lastSync.addingTimeInterval(.day)) == 0)
     }
 
     @Test
     func theFirstMissingDraw_appearsAt14Over6Days() {
         // US1-AS3: N becomes 1 exactly when 6 × elapsed reaches 14 days, and not a second before.
         let threshold = 14 * .day / 6   // 201,600 s exactly
-        #expect(sixInWindow.missing(since: Self.latest, now: Self.latest.addingTimeInterval(threshold)) == 1)
-        #expect(sixInWindow.missing(since: Self.latest, now: Self.latest.addingTimeInterval(threshold - 1)) == 0)
+        #expect(sixInWindow.missing(since: Self.lastSync, now: Self.lastSync.addingTimeInterval(threshold)) == 1)
+        #expect(sixInWindow.missing(since: Self.lastSync, now: Self.lastSync.addingTimeInterval(threshold - 1)) == 0)
     }
 
     @Test
     func aLongGap_countsInFull() {
         // Edge "Source left unsynced for weeks": 6/14 × 140 days = 60.
-        #expect(sixInWindow.missing(since: Self.latest, now: Self.latest.addingTimeInterval(140 * .day)) == 60)
+        #expect(sixInWindow.missing(since: Self.lastSync, now: Self.lastSync.addingTimeInterval(140 * .day)) == 60)
     }
 
     @Test
-    func aClockBeforeTheLatestDraw_isNothingMissing() {
+    func aClockBeforeTheLastSync_isNothingMissing() {
         // FR-004: a negative interval counts as 0.
-        #expect(sixInWindow.missing(since: Self.latest, now: Self.latest.addingTimeInterval(-3 * .day)) == 0)
+        #expect(sixInWindow.missing(since: Self.lastSync, now: Self.lastSync.addingTimeInterval(-3 * .day)) == 0)
     }
 }
 

@@ -40,8 +40,8 @@ struct SourceEntry {
         var recordsCount: Int?
         /// The count shown in the skipped-records note. `nil` means no note; it is never `0` (spec 005 §3).
         var skippedInLastSync: Int?
-        /// Draws probably published since `lastRecordDate` (spec 009): `nil` when the source has no cadence or
-        /// no latest record. Like the severity it drives, it is stored and re-derived from the injected clock on
+        /// Draws probably published since `lastSync` (spec 009): `nil` when the source was never synced or has
+        /// no cadence or latest record. Like the severity it drives, it is stored and re-derived from the injected clock on
         /// every load and refresh, never read from the wall clock.
         var missingEstimate: Int?
         var isRefreshing: Bool = false
@@ -174,8 +174,8 @@ extension Source {
     /// Both mappings below go through this, so a load and a refresh can't disagree about the estimate. A
     /// never-synced source has none, whatever else it carries (contracts §3).
     fileprivate func missingEstimate(now: Date) -> Int? {
-        guard lastSync != nil, let cadence, let latestRecord else { return nil }
-        return cadence.missing(since: latestRecord, now: now)
+        guard let lastSync, let cadence, latestRecord != nil else { return nil }
+        return cadence.missing(since: lastSync, now: now)
     }
 
     /// A note only for a sync that actually skipped something: never synced and 0 both mean no note (FR-009).
