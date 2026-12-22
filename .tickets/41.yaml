@@ -78,7 +78,7 @@ description: |
   red.
   - Full test suite green.
 platform: ios
-status: ready
+status: done
 phase: Polish
 priority: medium
 parent: null
