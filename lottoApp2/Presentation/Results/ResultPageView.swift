@@ -57,6 +57,15 @@ struct ResultPageView: View {
         .navigationTitle(LocalizedStringKey.resultTitle)
         #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)
+        #elseif os(macOS)
+        // The editor hides its system back button, and on macOS that also hides this screen's (LTA-45).
+        .toolbar {
+            ToolbarItem(placement: .navigation) {
+                Button { store.send(.backTapped) } label: {
+                    Label(LocalizedStringKey.back, systemImage: .backIcon)
+                }
+            }
+        }
         #endif
     }
 
@@ -147,6 +156,7 @@ extension String {
 
 extension LocalizedStringKey {
     fileprivate static let resultTitle: Self = "Result"
+    fileprivate static let back: Self = "Chain"
     fileprivate static let sourceCaption: Self = "Source"
     fileprivate static let emptyMessage: Self = "Nothing to show — this result is empty."
 

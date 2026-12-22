@@ -487,7 +487,8 @@ extension String {
     fileprivate static let removeIcon = "trash"
     fileprivate static let editIcon = "slider.horizontal.3"
     fileprivate static let saveIcon = "bookmark"
-    fileprivate static let backIcon = "chevron.backward"
+    /// Shared with the result screen's own back button (LTA-45).
+    static let backIcon = "chevron.backward"
 }
 
 extension Int {

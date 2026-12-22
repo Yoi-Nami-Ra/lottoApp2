@@ -93,4 +93,20 @@ struct ResultPage_Tests {
         #expect(store.state.groups.first?.shown.count == 60)
         #expect(store.state.groups.first?.remaining == 0)
     }
+
+    @MainActor
+    @Test
+    func backTapped_dismissesTheScreen() async {
+        // LTA-45: on macOS the result screen has no system back button, so it owns its way out.
+        let dismissed = LockIsolated(false)
+        let store = TestStore(
+            initialState: ResultPage.State(value: .number(3), stamp: stamp, freshness: .current)
+        ) { ResultPage() } withDependencies: {
+            $0.dismiss = DismissEffect { dismissed.setValue(true) }
+        }
+
+        await store.send(.backTapped)
+        await store.finish()
+        #expect(dismissed.value)
+    }
 }
