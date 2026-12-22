@@ -3,10 +3,9 @@ name: "lottoApp2"
 platforms: [ios, ipad, macos, visionos]
 phases: [MVP, Polish, Analysis, Sources, Backlog]
 start: |                            # prompt run by `/tickets start <key>`
-  * analyze {key} - show short summary of what should be done
-     * if the ticket does not need the speckit flow (e.g. a small fix, config or docs change), say so here
-  * wait for go ahead
-     * if the analysis said no speckit flow is needed, do the work directly and skip the steps below
+  * check whether {key} needs the speckit flow, and say the verdict in one line
+     * a small fix, config or docs change, or a spike does not need it
+     * if it does not, do the work directly, skip the speckit steps below and continue with /simplify
   * /speckit-specify {key}
   * /goal /speckit-clarify-auto {key} asks no questions
      * stop and wait for the user to answer each question it asks
@@ -15,3 +14,4 @@ start: |                            # prompt run by `/tickets start <key>`
   * /goal /speckit-analyze returns no things worth fixing
      * let it fix all the findings
   * /speckit-implement-phased {key}
+  * /simplify

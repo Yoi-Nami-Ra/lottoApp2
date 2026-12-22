@@ -45,7 +45,7 @@ description: |-
     button. If it has none, the same leak happens there and Scope 1
     applies to iOS too.
 platform: macos
-status: ready
+status: done
 phase: Backlog
 priority: medium
 parent: null

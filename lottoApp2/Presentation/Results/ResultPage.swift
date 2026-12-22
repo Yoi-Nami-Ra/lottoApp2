@@ -2,8 +2,8 @@
 //  ResultPage.swift
 //  lottoApp2
 //
-//  One block's full output (spec 003 FR-024–FR-026; LTA-9). It only renders what it was given, so it runs
-//  no effects.
+//  One block's full output (spec 003 FR-024–FR-026; LTA-9). It only renders what it was given; its
+//  only effect is leaving the screen.
 //
 
 import ComposableArchitecture
@@ -87,7 +87,10 @@ struct ResultPage {
 
     enum Action: Equatable {
         case showAllTapped(count: Int)
+        case backTapped
     }
+
+    @Dependency(\.dismiss) var dismiss
 
     var body: some Reducer<State, Action> {
         Reduce { state, action in
@@ -95,6 +98,9 @@ struct ResultPage {
             case .showAllTapped(let count):
                 state.expandedGroups.insert(count)
                 return .none
+
+            case .backTapped:
+                return .run { [dismiss] _ in await dismiss() }
             }
         }
     }
