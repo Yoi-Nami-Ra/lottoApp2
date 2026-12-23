@@ -9,8 +9,10 @@ description: |
   - collection of all unique balls and their count
 
   Pulled from Obsidian (Tickets/lottoApp2/Inbox/Count balls) on 2026-10-18.
+
+  Dropped 2026-12-23: Already built: the countUniqueElements block takes draws and returns every unique ball with its count.
 platform: ios
-status: idea
+status: dropped
 phase: Analysis
 priority: medium
 parent: null
